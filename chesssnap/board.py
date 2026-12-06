@@ -16,9 +16,11 @@ SIZE = BOARD + 2 * MARGIN
 def order_corners(pts):
     """Order 4 arbitrary points as top-left, top-right, bottom-right, bottom-left (image coords)."""
     pts = np.asarray(pts, dtype=np.float32).reshape(4, 2)
-    s = pts.sum(axis=1)
-    d = np.diff(pts, axis=1).ravel()
-    return np.array([pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]], dtype=np.float32)
+    # clockwise order (image coords, y down) by angle around the centre; works for any board rotation
+    ctr = pts.mean(axis=0)
+    pts = pts[np.argsort(np.arctan2(pts[:, 1] - ctr[1], pts[:, 0] - ctr[0]))]
+    first = int(np.argmin(pts.sum(axis=1)))          # start at the corner nearest the image's top-left
+    return np.roll(pts, -first, axis=0).astype(np.float32)
 
 
 def homography(corners):
