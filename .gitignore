@@ -8,3 +8,9 @@ checkpoints/
 *.pth
 engines/
 .ipynb_checkpoints/
+
+# web photos are other people's work: keep out of the public repo (labels.csv stays tracked)
+data/own_photos/*.jpg
+data/own_photos/*.jpeg
+data/own_photos/*.png
+data/own_photos/*.webp

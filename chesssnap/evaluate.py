@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import board, chessred
+from . import board, chessred, own_photos
 from .engine import PIECES
 from .pipeline import Recognizer
 
@@ -69,16 +69,21 @@ def evaluate(recs, rec, noise=0.0, seed=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="test", choices=["train", "val", "test"])
+    ap.add_argument("--split", default="test", choices=["train", "val", "test", "own"])
     ap.add_argument("--root", default="data/chessred")
     ap.add_argument("--ckpt", default="checkpoints")
     ap.add_argument("--max-images", type=int)
     ap.add_argument("--piece-backbone", default="resnet18", help="resnet18 | mobilenetv3 | efficientnet_b0")
     ap.add_argument("--corner-noise", type=float, default=0.0, help="std-dev (px, original resolution) of Gaussian jitter added to each corner")
     ap.add_argument("--tag", default="", help="checkpoint suffix, e.g. _jit (loads occupancy_resnet18_jit.pt, piece_<bb>_jit.pt)")
+    ap.add_argument("--own", help="evaluate your own labelled photos in this folder (labels.csv) instead of ChessReD")
     ap.add_argument("--out")
     a = ap.parse_args()
-    recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
+    if a.own:
+        recs = [r for r in own_photos.load_records(a.own) if r["path"].exists()][: a.max_images]
+        a.split = "own"
+    else:
+        recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
     rec = Recognizer(Path(a.ckpt) / f"occupancy_resnet18{a.tag}.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}{a.tag}.pt")
     res = evaluate(recs, rec, a.corner_noise)
     summary = {k: v for k, v in res.items() if k not in ("confusion_matrix", "per_piece_recall", "per_image")}
