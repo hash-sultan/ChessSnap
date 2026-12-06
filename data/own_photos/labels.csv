@@ -1,0 +1,11 @@
+filename,corners,fen,author,licence,url
+g01.jpeg,"[[341.0, 67.0], [1069.0, 73.0], [1295.0, 681.0], [109.0, 683.0]]",r1b1rqk1/pp3ppp/3b1np1/3pp3/2B1P3/2NQBN2/PP3PPP/R4RN1,Gemini,Gemini AI,
+g02.jpeg,"[[345.0, 71.0], [1071.0, 73.0], [1297.0, 681.0], [111.0, 683.0]]",r1b2rkb/pppq1ppp/4b1p1/1npppn2/1pP1PBp1/2RQB3/P1N2QNP/RPP2RN1,Gemini,Gemini AI,
+g03.jpeg,"[[346.0, 69.0], [1074.0, 75.0], [1293.0, 680.0], [112.0, 680.0]]",r1b2rkb/pppq1ppp/4b1B1/1npBpnp1/KpP1P1p1/2R1B3/P1N2QNP/RPP2RNP,Gemini,Gemini AI,
+g04.jpeg,"[[346.0, 69.0], [1074.0, 72.0], [1296.0, 680.0], [115.0, 683.0]]",r1b2rkb/pppq1ppp/4b1B1/1npBpnb1/2P1Pn2/2R5/P1N2QNP/RPP2RNP,Gemini,Gemini AI,
+g05.png,"[[164.0, 81.0], [1140.0, 81.0], [1240.0, 1069.0], [94.0, 1075.0]]",r2q1rk1/pp1b2bp/2n1pnp1/2pp4/3P4/1BPBPQ1P/PP3PP1/R4RNK,Gemini,Gemini AI,
+g06.png,"[[176.0, 113.0], [1136.0, 110.0], [1285.0, 1029.0], [79.0, 1029.0]]",r2q1rk1/pp1b1p1p/2n1p1b1/3p2p1/3P4/2P1PN1P/PP3PP1/RNBQ1RBK,Gemini,Gemini AI,
+g07.png,"[[185.0, 144.0], [1124.0, 133.0], [1279.0, 983.0], [82.0, 1006.0]]",r2q1rk1/pp1b1p1p/2n1p1b1/3p4/3P2B1/2P1PN1P/PP3PP1/R2Q1R1K,Gemini,Gemini AI,
+g08.png,"[[213.0, 147.0], [1116.0, 141.0], [1273.0, 1012.0], [73.0, 1018.0]]",r1q2k1r/pp4pp/2n2b2/7p/1b1p4/P2P1N1P/PPB2PP1/R2Q1K1R,Gemini,Gemini AI,
+g10.jpeg,"[[361.0, 173.0], [1047.0, 167.0], [1173.0, 622.0], [241.0, 619.0]]",r1bkqb1r/pp4pp/4bn2/2ppp1n1/3P1P2/2P1P1P1/PP4PP/R1B1KB1R,Gemini,Gemini AI,
+g18.jpeg,"[[346.0, 81.0], [1065.0, 90.0], [1210.0, 711.0], [223.0, 705.0]]",r1bQ1rkr/pp2q2p/2n1bn2/3p4/2BQ1N2/2N2BPP/PP3P1R/R3R1K1,Gemini,Gemini AI,

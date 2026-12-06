@@ -14,3 +14,5 @@ data/own_photos/*.jpg
 data/own_photos/*.jpeg
 data/own_photos/*.png
 data/own_photos/*.webp
+data/own_photos/_*
+data/checks/own_contact.jpg
