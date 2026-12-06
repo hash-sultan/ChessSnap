@@ -7,8 +7,8 @@ Verify against ChessReD2K's annotation naming before training (see plan).
 import cv2
 import numpy as np
 
-SQUARE = 50          # pixels per square in the warped board
-MARGIN = 50          # extra pixels kept above/around the board so tall pieces are not cut off
+SQUARE = 64          # pixels per square in the warped board
+MARGIN = 64         # extra pixels kept above/around the board so tall pieces are not cut off
 BOARD = SQUARE * 8
 SIZE = BOARD + 2 * MARGIN
 
