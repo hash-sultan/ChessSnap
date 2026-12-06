@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+data/chessred/
+data/crops/
+checkpoints/
+*.pt
+*.pth
+engines/
+.ipynb_checkpoints/

@@ -1,0 +1,12 @@
+numpy
+opencv-python-headless
+Pillow
+torch
+torchvision
+timm
+python-chess
+gradio
+pytest
+tqdm
+scikit-learn
+matplotlib
