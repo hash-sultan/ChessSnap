@@ -12,12 +12,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import chessred
+from . import board, chessred
 from .engine import PIECES
 from .pipeline import Recognizer
 
 
-def evaluate(recs, rec):
+def evaluate(recs, rec, noise=0.0, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
     n_sq = occ_ok = 0
     piece_tot = piece_ok = 0
     errs, times = [], []
@@ -27,23 +29,28 @@ def evaluate(recs, rec):
     for r in recs:
         img = cv2.cvtColor(cv2.imread(str(r["path"])), cv2.COLOR_BGR2RGB)
         t0 = time.time()
-        out = rec.predict(img, r["corners"])
+        corners = r["corners"] + rng.normal(0, noise, (4, 2)).astype(np.float32) if noise else r["corners"]
+        out = rec.predict(img, corners)
         times.append(time.time() - t0)
-        wrong = 0
+        wrong, bad = 0, []
         for i in range(8):
             for j in range(8):
                 gt, pr = r["grid"][i][j], out["grid"][i][j]
                 n_sq += 1
                 occ_ok += (gt is None) == (pr is None)
-                wrong += gt != pr
+                if gt != pr:
+                    wrong += 1; bad.append([board.square_name(i, j), gt, pr])
                 if gt is not None:
                     per_piece[gt][1] += 1; per_piece[gt][0] += gt == pr
                     if pr is not None:
                         piece_tot += 1; piece_ok += gt == pr
                         conf[PIECES.index(gt), PIECES.index(pr)] += 1
         errs.append(wrong); per_cam[r["camera"]].append(wrong)
+        rows.append({"id": r["id"], "camera": r["camera"], "game_id": r["game_id"], "wrong": wrong,
+                     "foreshortening": board.foreshortening(r["corners"]), "errors": bad})
     errs = np.array(errs)
     return {
+        "corner_noise_px": noise,
         "images": len(recs),
         "occupancy_acc": occ_ok / n_sq,
         "piece_acc_on_found_pieces": piece_ok / max(piece_tot, 1),
@@ -55,6 +62,7 @@ def evaluate(recs, rec):
         "per_camera_board_acc": {c: float((np.array(v) == 0).mean()) for c, v in per_cam.items()},
         "per_camera_error_rate": {c: float(np.mean(v) / 64) for c, v in per_cam.items()},
         "per_piece_recall": {s: c / t for s, (c, t) in per_piece.items()},
+        "per_image": rows,
         "confusion_matrix": {"labels": PIECES, "matrix": conf.tolist()},
     }
 
@@ -66,14 +74,16 @@ def main():
     ap.add_argument("--ckpt", default="checkpoints")
     ap.add_argument("--max-images", type=int)
     ap.add_argument("--piece-backbone", default="resnet18", help="resnet18 | mobilenetv3 | efficientnet_b0")
+    ap.add_argument("--corner-noise", type=float, default=0.0, help="std-dev (px, original resolution) of Gaussian jitter added to each corner")
     ap.add_argument("--out")
     a = ap.parse_args()
     recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
     rec = Recognizer(Path(a.ckpt) / "occupancy_resnet18.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}.pt")
-    res = evaluate(recs, rec)
-    summary = {k: v for k, v in res.items() if k not in ("confusion_matrix", "per_piece_recall")}
+    res = evaluate(recs, rec, a.corner_noise)
+    summary = {k: v for k, v in res.items() if k not in ("confusion_matrix", "per_piece_recall", "per_image")}
     print(json.dumps(summary, indent=2))
-    out = Path(a.out or f"results/eval_{a.split}_{a.piece_backbone}.json")
+    noise_tag = f"_noise{a.corner_noise:g}" if a.corner_noise else ""
+    out = Path(a.out or f"results/eval_{a.split}_{a.piece_backbone}{noise_tag}.json")
     out.parent.mkdir(exist_ok=True, parents=True)
     json.dump(res, open(out, "w"), indent=2)
     print("saved", out)

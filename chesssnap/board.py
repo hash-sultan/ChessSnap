@@ -70,3 +70,14 @@ def draw_grid(img, corners, color=(0, 255, 0)):
             p = cv2.perspectiveTransform(pts, inv)[0].astype(int)
             cv2.line(out, tuple(p[0]), tuple(p[1]), color, 2)
     return out
+
+
+def foreshortening(corners):
+    """Viewing-obliqueness proxy in (0, 1]: 1 = camera looking straight down, smaller = more oblique.
+
+    Ratio of the shorter to the longer side of each pair of opposite board edges (as they appear in
+    the photo); the smaller of the two ratios is returned.
+    """
+    c = np.asarray(corners, dtype=np.float32).reshape(4, 2)
+    side = [np.linalg.norm(c[(i + 1) % 4] - c[i]) for i in range(4)]
+    return float(min(min(side[0], side[2]) / max(side[0], side[2]), min(side[1], side[3]) / max(side[1], side[3])))
