@@ -44,7 +44,12 @@ def get_recognizer():
 
 
 def examples():
-    """Sample photos (with dataset corners) available locally, for one-click demos."""
+    """One-click demo photos with their board corners: the bundled app/examples, else the local dataset."""
+    bundled = Path(__file__).parent / "examples" / "examples.json"
+    if bundled.exists():
+        import json
+        return {e["name"]: {"path": bundled.parent / e["file"], "corners": np.array(e["corners"], np.float32)}
+                for e in json.load(open(bundled))}
     if not (DATA / "annotations.json").exists():
         return {}
     recs = [r for r in chessred.load_records(DATA, "test") if r["path"].exists()]

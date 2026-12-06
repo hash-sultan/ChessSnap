@@ -16,3 +16,6 @@ data/own_photos/*.png
 data/own_photos/*.webp
 data/own_photos/_*
 data/checks/own_contact.jpg
+
+# generated Hugging Face Space bundle
+space/

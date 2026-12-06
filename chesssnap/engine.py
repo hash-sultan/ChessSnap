@@ -35,7 +35,7 @@ def check_position(fen):
 
 
 def find_stockfish():
-    for cand in (os.environ.get("STOCKFISH_PATH"), shutil.which("stockfish"),
+    for cand in (os.environ.get("STOCKFISH_PATH"), shutil.which("stockfish"), "/usr/games/stockfish",
                  os.path.join(os.path.dirname(__file__), "..", "engines", "stockfish.exe")):
         if cand and os.path.exists(cand):
             return cand
