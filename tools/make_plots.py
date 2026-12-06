@@ -91,11 +91,32 @@ def noise_sweep(results, backbone, out):
     return pts
 
 
+def noise_compare(results, names, out):
+    """Exact-board accuracy vs corner noise for several model tags on one chart (before/after)."""
+    fig, ax = plt.subplots(figsize=(6, 4.2))
+    table = {}
+    for nm in names:
+        pts = []
+        for p in glob.glob(str(Path(results) / f"eval_test_{nm}_noise*.json")):
+            r = json.load(open(p)); pts.append((r["corner_noise_px"], r["board_acc_0_mistakes"]))
+        clean = Path(results) / f"eval_test_{nm}.json"
+        if clean.exists():
+            pts.append((0.0, json.load(open(clean))["board_acc_0_mistakes"]))
+        pts.sort(); table[nm] = pts
+        if pts:
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", label=nm)
+    ax.set_xlabel("corner noise, std-dev (px, 3072-px photo)"); ax.set_ylabel("exact boards"); ax.set_ylim(0, 1)
+    ax.set_title("Corner robustness: before vs after jitter training"); ax.legend(); fig.tight_layout()
+    fig.savefig(out, dpi=160); plt.close(fig)
+    return table
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="results/figures")
     ap.add_argument("--backbone", default="resnet18")
+    ap.add_argument("--compare", nargs="*", help="model tags to overlay in noise_compare.png, e.g. resnet18 resnet18_jit")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     res = json.load(open(Path(a.results) / f"eval_test_{a.backbone}.json"))
@@ -104,6 +125,8 @@ def main():
     print("top piece confusions (count, true, predicted):", confusion(res, out / "confusion.png"))
     print("tilt bins:", tilt(res, out / "tilt.png"))
     print("noise sweep (px, exact, <=1, wrong/board, n):", noise_sweep(a.results, a.backbone, out / "noise.png"))
+    if a.compare:
+        print("compare:", noise_compare(a.results, a.compare, out / "noise_compare.png"))
     worst = sorted(res["per_image"], key=lambda r: -r["wrong"])[:20]
     with open(out / "failures.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["image_id", "camera", "game_id", "wrong_squares", "details (square:true>pred)"])

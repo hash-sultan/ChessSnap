@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from chesssnap import board, chessred  # noqa: E402
@@ -26,6 +27,10 @@ def main():
     ap.add_argument("--split", choices=["train", "val", "test"])
     ap.add_argument("--max-images", type=int)
     ap.add_argument("--zip", action="store_true")
+    ap.add_argument("--jitter-max", type=float, default=0.0,
+                    help="if >0: build jittered copies; each copy draws sigma~U(0,max) px (original resolution) and adds "
+                         "Gaussian noise of that sigma to each corner, to teach the models to tolerate imprecise taps")
+    ap.add_argument("--copies", type=int, default=1, help="number of jittered copies per image (with --jitter-max)")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -38,15 +43,24 @@ def main():
         w.writerow(["path", "split", "image_id", "camera", "row", "col", "occupied", "cls"])
         for k, r in enumerate(recs):
             img = cv2.imread(str(r["path"]))
-            crops = board.all_square_crops(board.warp(img, r["corners"]))
             (out / r["split"]).mkdir(exist_ok=True)
-            for i, crop in enumerate(crops):
-                row, col = divmod(i, 8)
-                sym = r["grid"][row][col]
-                rel = f"{r['split']}/{r['id']}_{row}{col}.jpg"
-                cv2.imwrite(str(out / rel), crop, [cv2.IMWRITE_JPEG_QUALITY, 92])
-                w.writerow([rel, r["split"], r["id"], r["camera"], row, col, int(sym is not None),
-                            chessred.SYMBOL_TO_CLASS[sym] if sym else -1])
+            variants = [(None, r["corners"])]
+            if a.jitter_max > 0:
+                variants = []
+                for c in range(a.copies):
+                    rng = np.random.default_rng(r["id"] * 1000 + c)
+                    sigma = rng.uniform(0, a.jitter_max)
+                    variants.append((c, r["corners"] + rng.normal(0, sigma, (4, 2)).astype(np.float32)))
+            for tag, corners in variants:
+                suffix = "" if tag is None else f"_j{tag}"
+                crops = board.all_square_crops(board.warp(img, corners))
+                for i, crop in enumerate(crops):
+                    row, col = divmod(i, 8)
+                    sym = r["grid"][row][col]
+                    rel = f"{r['split']}/{r['id']}_{row}{col}{suffix}.jpg"
+                    cv2.imwrite(str(out / rel), crop, [cv2.IMWRITE_JPEG_QUALITY, 92])
+                    w.writerow([rel, r["split"], r["id"], r["camera"], row, col, int(sym is not None),
+                                chessred.SYMBOL_TO_CLASS[sym] if sym else -1])
             if (k + 1) % 100 == 0:
                 print(f"  {k + 1}/{len(recs)}")
     if a.zip:

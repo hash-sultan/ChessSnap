@@ -23,19 +23,25 @@ def make_transforms(train):
 
 
 class CropDataset(Dataset):
-    def __init__(self, crops_dir, split, task, train=False):
-        df = pd.read_csv(Path(crops_dir) / "labels.csv")
-        df = df[df.split == split]
+    def __init__(self, crops_dir, split, task, train=False, extra_dirs=()):
+        """extra_dirs: more crop folders (e.g. jittered copies) whose rows of this split are added."""
+        frames = []
+        for d in [crops_dir, *extra_dirs]:
+            df = pd.read_csv(Path(d) / "labels.csv")
+            df = df[df.split == split].copy()
+            df["root"] = str(d)
+            frames.append(df)
+        df = pd.concat(frames)
         if task == "piece":
             df = df[df.occupied == 1]
-        self.df, self.dir, self.task = df.reset_index(drop=True), Path(crops_dir), task
+        self.df, self.task = df.reset_index(drop=True), task
         self.tf = make_transforms(train)
         self.labels = (self.df.cls if task == "piece" else self.df.occupied).to_numpy()
 
     def __len__(self): return len(self.df)
 
     def __getitem__(self, i):
-        img = Image.open(self.dir / self.df.path[i]).convert("RGB")
+        img = Image.open(Path(self.df.root[i]) / self.df.path[i]).convert("RGB")
         return self.tf(img), int(self.labels[i])
 
 
@@ -54,6 +60,8 @@ def main():
     ap.add_argument("--backbone", default="resnet18")
     ap.add_argument("--crops", default="data/crops")
     ap.add_argument("--out", default="checkpoints")
+    ap.add_argument("--extra-train", nargs="*", default=[], help="extra crop folders (train rows only), e.g. jittered crops")
+    ap.add_argument("--tag", default="", help="suffix for the checkpoint name, e.g. _jit")
     ap.add_argument("--epochs", type=int, default=8)
     ap.add_argument("--bs", type=int, default=128)
     ap.add_argument("--lr", type=float, default=1e-3)
@@ -62,7 +70,7 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ncls = 2 if a.task == "occupancy" else 12
-    tr = CropDataset(a.crops, "train", a.task, train=True)
+    tr = CropDataset(a.crops, "train", a.task, train=True, extra_dirs=a.extra_train)
     va = CropDataset(a.crops, "val", a.task)
     # class-balanced loss (rare pieces like queens)
     counts = torch.bincount(torch.as_tensor(tr.labels), minlength=ncls).float().clamp(min=1)
@@ -87,7 +95,7 @@ def main():
         if acc >= best:
             best = acc
             torch.save({"state_dict": model.state_dict(), "backbone": a.backbone, "num_classes": ncls,
-                        "task": a.task, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}.pt")
+                        "task": a.task, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}{a.tag}.pt")
     print("best val_acc", best)
 
 
