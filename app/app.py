@@ -33,7 +33,10 @@ _rec = None
 def get_recognizer():
     global _rec
     if _rec is None:
-        occ, piece = CKPT / "occupancy_resnet18.pt", CKPT / "piece_resnet18.pt"
+        # prefer the jitter-trained models (robust to imprecise taps); fall back to the clean-trained ones
+        tag = "_jit" if (CKPT / "occupancy_resnet18_jit.pt").exists() and (CKPT / "piece_resnet18_jit.pt").exists() else ""
+        occ, piece = CKPT / f"occupancy_resnet18{tag}.pt", CKPT / f"piece_resnet18{tag}.pt"
+        print("Loading models:", occ.name, piece.name)
         if not (occ.exists() and piece.exists()):
             raise gr.Error("Model checkpoints not found in ./checkpoints (see README).")
         _rec = Recognizer(occ, piece)
