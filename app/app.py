@@ -1,4 +1,4 @@
-"""ChessSnap demo app: photo -> tap 4 corners -> recognised position, FEN and Stockfish best move.
+"""ChessSnap demo app: photo -> board found automatically (or tap 4 corners) -> position, FEN and best move.
 
 Run: python app/app.py      (needs checkpoints/occupancy_resnet18.pt and checkpoints/piece_resnet18.pt)
 """
@@ -16,6 +16,7 @@ import numpy as np
 
 from chesssnap import board as B
 from chesssnap import chessred, engine
+from chesssnap.detect import detect_corners
 from chesssnap.pipeline import Recognizer
 
 CKPT = ROOT / "checkpoints"
@@ -33,8 +34,9 @@ _rec = None
 def get_recognizer():
     global _rec
     if _rec is None:
-        # prefer the jitter-trained models (robust to imprecise taps); fall back to the clean-trained ones
-        tag = "_jit" if (CKPT / "occupancy_resnet18_jit.pt").exists() and (CKPT / "piece_resnet18_jit.pt").exists() else ""
+        # prefer upright-crop models (notebook 04), then jitter-trained (robust to imprecise taps), then clean-trained
+        tag = next((t for t in ("_up", "_jit") if (CKPT / f"occupancy_resnet18{t}.pt").exists()
+                    and (CKPT / f"piece_resnet18{t}.pt").exists()), "")
         occ, piece = CKPT / f"occupancy_resnet18{tag}.pt", CKPT / f"piece_resnet18{tag}.pt"
         print("Loading models:", occ.name, piece.name)
         if not (occ.exists() and piece.exists()):
@@ -77,19 +79,53 @@ def overlay(img, pts, rot):
     return out
 
 
-def on_photo(img):
-    return [], None, None, "Tap the 4 board corners on the photo (any order).", None
+FOUND_MSG = ("Board found automatically - check the green grid. If a corner is off, tap where it should be "
+             "(a tap near a corner moves just that corner); tap far from the board to start over and tap all 4.")
+MISSED_MSG = "Couldn't find the board automatically - tap its 4 outer corners on the photo (any order)."
+
+
+def auto_corners(img):
+    """Detected corners as a list of [x, y] (any order is fine for the rest of the app), or []."""
+    if img is None:
+        return []
+    c = detect_corners(img)
+    return [] if c is None else [[float(x), float(y)] for x, y in c]
+
+
+def on_photo(img, rot=None):
+    pts = auto_corners(img)
+    prev = overlay(img, pts, rot or AUTO) if pts else None
+    return pts, prev, None, FOUND_MSG if pts else MISSED_MSG, None
+
+
+def update_points(pts, xy):
+    """Add a tap. With 4 corners already set, a tap within ~1.5 squares of one moves that corner; else start over."""
+    if len(pts) == 4:
+        c = np.asarray(B.order_corners(pts))
+        square = np.mean([np.linalg.norm(c[(i + 1) % 4] - c[i]) for i in range(4)]) / 8
+        d = np.linalg.norm(np.asarray(pts, np.float32) - xy, axis=1)
+        if d.min() < 1.5 * square:
+            pts = [list(p) for p in pts]
+            pts[int(d.argmin())] = list(xy)
+            return pts
+        return [list(xy)]
+    return pts + [list(xy)]
 
 
 def on_tap(img, pts, rot, evt: gr.SelectData):
     if img is None:
         return pts, None
-    pts = (pts if len(pts) < 4 else []) + [[evt.index[0], evt.index[1]]]
+    pts = update_points(pts, [float(evt.index[0]), float(evt.index[1])])
     return pts, overlay(img, pts, rot)
 
 
 def on_reset(img):
     return [], img, None
+
+
+def on_redetect(img, rot):
+    pts = auto_corners(img)
+    return pts, (overlay(img, pts, rot) if pts else img), (FOUND_MSG if pts else MISSED_MSG)
 
 
 def on_rotate(img, pts, rot):
@@ -187,13 +223,15 @@ def change_turn(grid, turn):
 
 with gr.Blocks(title="ChessSnap") as demo:
     gr.Markdown("# ChessSnap\nPhoto of a chessboard → recognised position → best move. "
-                "**1.** Upload or take a photo  **2.** Tap the 4 outer corners  **3.** Analyse.")
+                "**1.** Upload or take a photo  **2.** Check the board grid found automatically (tap to fix a corner)  "
+                "**3.** Analyse.")
     pts, grid = gr.State([]), gr.State(None)
     with gr.Row():
         with gr.Column():
-            photo = gr.Image(label="1. Photo - tap the 4 board corners here", type="numpy", sources=["upload", "webcam"])
+            photo = gr.Image(label="1. Photo - tap here to fix a corner", type="numpy", sources=["upload", "webcam"])
             with gr.Row():
-                reset = gr.Button("Reset corners")
+                reset = gr.Button("Clear corners (tap all 4)")
+                redetect = gr.Button("Find board again")
                 if EXAMPLES:
                     ex = gr.Dropdown(list(EXAMPLES), label="Or load an example photo")
             rot = gr.Radio(list(ROTATIONS), value=list(ROTATIONS)[0], label="Board rotation (Auto-detect works for most photos; otherwise the red a8 marker should sit at White's left-hand corner)")
@@ -217,9 +255,10 @@ with gr.Blocks(title="ChessSnap") as demo:
                 pc = gr.Dropdown(list(PIECE_NAMES.values()), value="empty", label="Piece")
                 fixb = gr.Button("Apply fix")
 
-    photo.upload(on_photo, photo, [pts, preview, grid, status, svg])
+    photo.upload(on_photo, [photo, rot], [pts, preview, grid, status, svg])
     photo.select(on_tap, [photo, pts, rot], [pts, preview])
     reset.click(on_reset, photo, [pts, preview, grid])
+    redetect.click(on_redetect, [photo, rot], [pts, preview, status])
     rot.change(on_rotate, [photo, pts, rot], preview)
     if EXAMPLES:
         ex.change(load_example, ex, [photo, pts, preview, rot])

@@ -14,8 +14,12 @@ from .train import make_transforms
 class Recognizer:
     def __init__(self, occ_ckpt, piece_ckpt, device=None):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.occ, _ = load_checkpoint(occ_ckpt, self.device)
-        self.piece, _ = load_checkpoint(piece_ckpt, self.device)
+        self.occ, occ_meta = load_checkpoint(occ_ckpt, self.device)
+        self.piece, piece_meta = load_checkpoint(piece_ckpt, self.device)
+        # checkpoints trained on upright crops (tools/build_crops.py --upright) say so; older ones did not
+        self.upright = bool(occ_meta.get("upright", False))
+        if self.upright != bool(piece_meta.get("upright", False)):
+            raise ValueError("occupancy and piece checkpoints were trained on different crop styles (upright flag)")
         self.tf = make_transforms(train=False)
 
     @torch.no_grad()
@@ -25,7 +29,7 @@ class Recognizer:
         Returns dict: grid (8x8 symbols/None), occ_prob (8x8), piece_prob (8x8, 0 where empty), warped.
         """
         warped = board.warp(img_rgb, corners)
-        crops = board.all_square_crops(warped)
+        crops = board.board_crops(img_rgb, corners, upright=self.upright)
         x = torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
         occ_prob = self.occ(x).softmax(1)[:, 1].cpu().numpy()
         occupied = occ_prob > 0.5

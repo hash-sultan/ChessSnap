@@ -23,13 +23,13 @@ license: cc-by-nc-sa-4.0
 
 # ChessSnap
 
-Photo of a chessboard -> tap the 4 corners -> recognised position, FEN and Stockfish's best move.
+Photo of a chessboard -> board found automatically (tap to fix a corner) -> position, FEN and Stockfish's best move.
 
 Pipeline: homography warp -> occupancy CNN -> 12-class piece CNN (ResNet-18, trained on ChessReD2K) -> FEN ->
 python-chess legality check -> Stockfish. Code: https://github.com/hash-sultan/ChessSnap
 
 Limits: trained on the ChessReD boards and pieces, so other chess sets and very low camera angles work poorly.
-Tap the 4 outer corners of the 8x8 squares as precisely as you can.
+If the green grid is off, tap near a wrong corner to move it (or tap all 4 outer corners of the 8x8 squares).
 
 Example photos are from ChessReD (Masouris and van Gemert), CC BY-NC-SA 4.0.
 """
@@ -49,7 +49,9 @@ def main():
     shutil.copytree(ROOT / "chesssnap", out / "chesssnap", ignore=ignore)
     shutil.copytree(ROOT / "app", out / "app", ignore=ignore)
     (out / "checkpoints").mkdir()
-    for n in ("occupancy_resnet18_jit.pt", "piece_resnet18_jit.pt"):
+    # ship the best available pair: upright-crop models (notebook 04), else the jitter-trained ones
+    tag = "_up" if all((ROOT / "checkpoints" / f"{t}_resnet18_up.pt").exists() for t in ("occupancy", "piece")) else "_jit"
+    for n in (f"occupancy_resnet18{tag}.pt", f"piece_resnet18{tag}.pt"):
         shutil.copy2(ROOT / "checkpoints" / n, out / "checkpoints" / n)
     (out / "README.md").write_text(README, encoding="utf8")
     (out / "requirements.txt").write_text(REQS, encoding="utf8")

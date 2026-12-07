@@ -4,6 +4,7 @@ python -m chesssnap.train --task piece --backbone resnet18 --crops data/crops --
 Writes <out>/<task>_<backbone>.pt with keys: state_dict, backbone, num_classes, task, val_acc, history.
 """
 import argparse
+import json
 import time
 from pathlib import Path
 
@@ -81,6 +82,13 @@ def main():
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * len(tl))
     loss_fn = nn.CrossEntropyLoss(weight=weights)
+    meta = Path(a.crops) / "meta.json"
+    upright = bool(json.load(open(meta)).get("upright", False)) if meta.exists() else False
+    for d in a.extra_train:  # all crop folders must share the crop style
+        m = Path(d) / "meta.json"
+        if (bool(json.load(open(m)).get("upright", False)) if m.exists() else False) != upright:
+            raise SystemExit(f"{d} was built with a different --upright setting than {a.crops}")
+    print("crop style:", "upright" if upright else "a8-at-top (legacy)")
     best, hist = 0.0, []
     Path(a.out).mkdir(parents=True, exist_ok=True)
     for ep in range(a.epochs):
@@ -95,7 +103,7 @@ def main():
         if acc >= best:
             best = acc
             torch.save({"state_dict": model.state_dict(), "backbone": a.backbone, "num_classes": ncls,
-                        "task": a.task, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}{a.tag}.pt")
+                        "task": a.task, "upright": upright, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}{a.tag}.pt")
     print("best val_acc", best)
 
 
