@@ -15,7 +15,8 @@ import gradio as gr
 import numpy as np
 
 from chesssnap import board as B
-from chesssnap import chessred, engine
+from chesssnap import calibrate as CAL
+from chesssnap import chessred, decode, engine
 from chesssnap.detect import detect_corners
 from chesssnap.pipeline import Recognizer
 
@@ -160,9 +161,9 @@ def confidence_map(res):
     return out, ", ".join(shaky) if shaky else "none"
 
 
-def render(grid, turn):
+def render(grid, turn, castle=True):
     """Grid -> board SVG, FEN, best-move text, Lichess link."""
-    fen = engine.grid_to_fen(grid, turn)
+    fen = engine.grid_to_fen(grid, turn, decode.castling_rights(grid) if castle else "-")
     bd = chess.Board(fen)
     problems = engine.check_position(fen)
     svg = chess.svg.board(bd, size=420)
@@ -179,7 +180,7 @@ def render(grid, turn):
         return svg, fen, f"*{e}*", link
 
 
-def analyse(img, pts, rot, turn):
+def analyse(img, pts, rot, turn, legal=True, castle=True):
     if img is None or len(pts) != 4:
         raise gr.Error("Upload a photo and tap exactly 4 corners first.")
     rec = get_recognizer()
@@ -194,31 +195,56 @@ def analyse(img, pts, rot, turn):
         tries = []
         for name, k in ROTATIONS.items():
             if k is not None:
-                res = rec.predict(img, board_corners(pts, name))
+                res = rec.predict(img, board_corners(pts, name), legal=legal, turn=turn)
                 tries.append((-colour_split(res["grid"]), name, res))
         _, rot, res = min(tries, key=lambda t: t[0])
     else:
-        res = rec.predict(img, board_corners(pts, rot))
+        res = rec.predict(img, board_corners(pts, rot), legal=legal, turn=turn)
     heat, shaky = confidence_map(res)
-    svg, fen, move, link = render(res["grid"], turn)
-    return res["grid"], heat, f"Rotation used: {rot}. Low-confidence squares: {shaky}", svg, fen, move, link, rot
+    svg, fen, move, link = render(res["grid"], turn, castle)
+    note = f"Rotation used: {rot}. Low-confidence squares: {shaky}"
+    if res["changed"]:
+        fixes = ", ".join(f"{SQUARES[i]} {PIECE_NAMES[b or '']} -> {PIECE_NAMES[a or '']}" for i, b, a in res["changed"])
+        note += f"\n\nChess rules corrected: {fixes}"
+    return res["grid"], heat, note, svg, fen, move, link, rot
 
 
-def fix_square(grid, square, piece_label, turn):
+def fix_square(grid, square, piece_label, turn, castle=True):
     if not grid:
         raise gr.Error("Analyse a photo first.")
     sym = {v: k for k, v in PIECE_NAMES.items()}[piece_label]
     r, c = 8 - int(square[1]), "abcdefgh".index(square[0])
     grid = [row[:] for row in grid]
     grid[r][c] = sym or None
-    svg, fen, move, link = render(grid, turn)
+    svg, fen, move, link = render(grid, turn, castle)
     return grid, svg, fen, move, link
 
 
-def change_turn(grid, turn):
+def change_turn(grid, turn, castle=True):
     if not grid:
         return None, None, None, None
-    return render(grid, turn)
+    return render(grid, turn, castle)
+
+
+def on_calibrate(img, pts, progress=gr.Progress()):
+    """Fine-tune the models on a photo of the user's own set in the starting position (chesssnap.calibrate)."""
+    global _rec
+    if img is None or len(pts) != 4:
+        raise gr.Error("Upload a photo of your set in the starting position and check its 4 corners first.")
+    base = get_recognizer()
+    base = getattr(base, "base", base)               # always adapt from the original models
+    progress(0, desc="Adapting to your chess set")
+    new = CAL.calibrate(base, img, B.order_corners(pts))
+    new.base = base
+    _rec = new
+    return "Adapted to this chess set. Now upload a photo of a game position and press Analyse."
+
+
+def on_uncalibrate():
+    global _rec
+    if _rec is not None and getattr(_rec, "base", None) is not None:
+        _rec = _rec.base
+    return "Back to the original models."
 
 
 with gr.Blocks(title="ChessSnap") as demo:
@@ -239,6 +265,8 @@ with gr.Blocks(title="ChessSnap") as demo:
     status = gr.Markdown()
     with gr.Row():
         turn = gr.Radio(["w", "b"], value="w", label="Side to move")
+        legal = gr.Checkbox(True, label="Use chess rules to fix impossible boards")
+        castle = gr.Checkbox(True, label="Allow castling where king and rook are on their home squares")
         go = gr.Button("3. Analyse", variant="primary")
     with gr.Row():
         with gr.Column():
@@ -255,6 +283,14 @@ with gr.Blocks(title="ChessSnap") as demo:
                 pc = gr.Dropdown(list(PIECE_NAMES.values()), value="empty", label="Piece")
                 fixb = gr.Button("Apply fix")
 
+    with gr.Accordion("Using your own chess set? Adapt the models to it (optional)", open=False):
+        gr.Markdown("Set up your pieces in the **starting position**, take a photo, upload it above and check the "
+                    "corners, then press the button. Takes about a minute; it lasts until the app restarts.")
+        with gr.Row():
+            calb = gr.Button("Adapt to this set (photo shows the starting position)")
+            uncalb = gr.Button("Use the original models")
+        calmsg = gr.Markdown()
+
     photo.upload(on_photo, [photo, rot], [pts, preview, grid, status, svg])
     photo.select(on_tap, [photo, pts, rot], [pts, preview])
     reset.click(on_reset, photo, [pts, preview, grid])
@@ -262,9 +298,12 @@ with gr.Blocks(title="ChessSnap") as demo:
     rot.change(on_rotate, [photo, pts, rot], preview)
     if EXAMPLES:
         ex.change(load_example, ex, [photo, pts, preview, rot])
-    go.click(analyse, [photo, pts, rot, turn], [grid, heat, shaky, svg, fen, move, link, rot])
-    fixb.click(fix_square, [grid, sq, pc, turn], [grid, svg, fen, move, link])
-    turn.change(change_turn, [grid, turn], [svg, fen, move, link])
+    go.click(analyse, [photo, pts, rot, turn, legal, castle], [grid, heat, shaky, svg, fen, move, link, rot])
+    fixb.click(fix_square, [grid, sq, pc, turn, castle], [grid, svg, fen, move, link])
+    turn.change(change_turn, [grid, turn, castle], [svg, fen, move, link])
+    castle.change(change_turn, [grid, turn, castle], [svg, fen, move, link])
+    calb.click(on_calibrate, [photo, pts], calmsg)
+    uncalb.click(on_uncalibrate, None, calmsg)
 
 if __name__ == "__main__":
     demo.launch()
