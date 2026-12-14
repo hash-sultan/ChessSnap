@@ -16,20 +16,25 @@ class Recognizer:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.occ, occ_meta = load_checkpoint(occ_ckpt, self.device)
         self.piece, piece_meta = load_checkpoint(piece_ckpt, self.device)
-        # checkpoints trained on upright crops (tools/build_crops.py --upright) say so; older ones did not
-        self.upright = bool(occ_meta.get("upright", False))
-        if self.upright != bool(piece_meta.get("upright", False)):
-            raise ValueError("occupancy and piece checkpoints were trained on different crop styles (upright flag)")
+        # checkpoints trained on upright crops (tools/build_crops.py --upright) say so; older ones did not.
+        # Each net gets crops in its own style, so an upright occupancy net can pair with an older piece net.
+        self.occ_upright = bool(occ_meta.get("upright", False))
+        self.piece_upright = bool(piece_meta.get("upright", False))
+        self.upright = self.occ_upright and self.piece_upright
         self.tf = make_transforms(train=False)
+
+    def _batch(self, img_rgb, corners, upright):
+        crops = board.board_crops(img_rgb, corners, upright=upright)
+        return torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
 
     @torch.no_grad()
     def probs(self, img_rgb, corners):
         """(occ_prob (64,), piece_probs (64, 12), warped) for one photo; squares in FEN order (a8 ... h1)."""
         warped = board.warp(img_rgb, corners)
-        crops = board.board_crops(img_rgb, corners, upright=self.upright)
-        x = torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
-        occ_prob = self.occ(x).softmax(1)[:, 1].cpu().numpy()
-        piece_probs = self.piece(x).softmax(1).cpu().numpy()      # all 64 squares: needed by the legal decoder
+        x_occ = self._batch(img_rgb, corners, self.occ_upright)
+        x_piece = x_occ if self.piece_upright == self.occ_upright else self._batch(img_rgb, corners, self.piece_upright)
+        occ_prob = self.occ(x_occ).softmax(1)[:, 1].cpu().numpy()
+        piece_probs = self.piece(x_piece).softmax(1).cpu().numpy()      # all 64 squares: needed by the legal decoder
         return occ_prob, piece_probs, warped
 
     def predict(self, img_rgb, corners, legal=False, turn="w"):

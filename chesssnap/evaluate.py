@@ -90,6 +90,7 @@ def main():
     ap.add_argument("--piece-backbone", default="resnet18", help="resnet18 | mobilenetv3 | efficientnet_b0")
     ap.add_argument("--corner-noise", type=float, default=0.0, help="std-dev (px, original resolution) of Gaussian jitter added to each corner")
     ap.add_argument("--tag", default="", help="checkpoint suffix, e.g. _jit (loads occupancy_resnet18_jit.pt, piece_<bb>_jit.pt)")
+    ap.add_argument("--occ-tag", help="checkpoint suffix for the occupancy net only (default: same as --tag)")
     ap.add_argument("--own", help="evaluate your own labelled photos in this folder (labels.csv) instead of ChessReD")
     ap.add_argument("--auto", action="store_true", help="find the corners and rotation automatically, as the app does")
     ap.add_argument("--legal", action="store_true", help="decode the most likely legal position (chesssnap.decode)")
@@ -100,12 +101,13 @@ def main():
         a.split = "own"
     else:
         recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
-    rec = Recognizer(Path(a.ckpt) / f"occupancy_resnet18{a.tag}.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}{a.tag}.pt")
+    rec = Recognizer(Path(a.ckpt) / f"occupancy_resnet18{a.tag if a.occ_tag is None else a.occ_tag}.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}{a.tag}.pt")
     res = evaluate(recs, rec, a.corner_noise, legal=a.legal, auto=a.auto)
     summary = {k: v for k, v in res.items() if k not in ("confusion_matrix", "per_piece_recall", "per_image")}
     print(json.dumps(summary, indent=2))
     noise_tag = (f"_noise{a.corner_noise:g}" if a.corner_noise else "") + ("_legal" if a.legal else "") + ("_auto" if a.auto else "")
-    out = Path(a.out or f"results/eval_{a.split}_{a.piece_backbone}{a.tag}{noise_tag}.json")
+    occ_part = "" if a.occ_tag is None else f"_occ{a.occ_tag}"
+    out = Path(a.out or f"results/eval_{a.split}_{a.piece_backbone}{a.tag}{occ_part}{noise_tag}.json")
     out.parent.mkdir(exist_ok=True, parents=True)
     json.dump(res, open(out, "w"), indent=2)
     print("saved", out)

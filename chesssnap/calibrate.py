@@ -79,11 +79,14 @@ def calibrate(rec, img_rgb, corners, steps=40, jitter_px=None, lr=1e-4, find_rot
     occ, cls = start_labels()
 
     # 8 warps: the given corners plus 7 jittered copies -> 512 crops
-    crops, occ_y, cls_y = [], [], []
+    occ_crops, piece_crops, occ_y, cls_y = [], [], [], []
     for j in range(8):
         cj = corners + (rng.normal(0, jitter_px, (4, 2)).astype(np.float32) if j else 0)
-        for i, cr in enumerate(board.board_crops(img_rgb, cj, upright=rec.upright)):
-            crops.append(Image.fromarray(cr)); occ_y.append(occ[i]); cls_y.append(cls[i])
+        oc = board.board_crops(img_rgb, cj, upright=rec.occ_upright)
+        pc = oc if rec.piece_upright == rec.occ_upright else board.board_crops(img_rgb, cj, upright=rec.piece_upright)
+        for i in range(64):
+            occ_crops.append(Image.fromarray(oc[i])); piece_crops.append(Image.fromarray(pc[i]))
+            occ_y.append(occ[i]); cls_y.append(cls[i])
     occ_y, cls_y = np.array(occ_y), np.array(cls_y)
     tf = _train_tf()
 
@@ -93,8 +96,8 @@ def calibrate(rec, img_rgb, corners, steps=40, jitter_px=None, lr=1e-4, find_rot
     # class-balanced weights for the piece net (16 pawns vs. 1 king per side in the starting position)
     counts = np.bincount(cls_y[piece_idx], minlength=12).astype(np.float32)
     w = torch.tensor(counts.sum() / (12 * np.maximum(counts, 1)), device=rec.device)
-    for net, idx, y, loss_fn in ((new.occ, np.arange(len(crops)), occ_y, nn.CrossEntropyLoss()),
-                                 (new.piece, piece_idx, cls_y, nn.CrossEntropyLoss(weight=w))):
+    for net, crops, idx, y, loss_fn in ((new.occ, occ_crops, np.arange(len(occ_crops)), occ_y, nn.CrossEntropyLoss()),
+                                        (new.piece, piece_crops, piece_idx, cls_y, nn.CrossEntropyLoss(weight=w))):
         net.train(); _freeze_bn(net)
         opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
         for step in range(steps):
