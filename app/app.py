@@ -18,7 +18,7 @@ from chesssnap import board as B
 from chesssnap import calibrate as CAL
 from chesssnap import chessred, decode, engine
 from chesssnap.detect import detect_corners
-from chesssnap.pipeline import Recognizer
+from chesssnap.pipeline import Recognizer, analyse_rotations
 
 CKPT = ROOT / "checkpoints"
 DATA = ROOT / "data" / "chessred"
@@ -185,19 +185,9 @@ def analyse(img, pts, rot, turn, legal=True, castle=True):
         raise gr.Error("Upload a photo and tap exactly 4 corners first.")
     rec = get_recognizer()
     if rot == AUTO:
-        # try the 4 rotations; keep the one where White's pieces sit lowest and Black's highest
-        # (colour recognition is very reliable; in real games White starts on the low ranks)
-        def colour_split(g):
-            wr = [8 - r for r in range(8) for c in range(8) if g[r][c] and g[r][c].isupper()]
-            br = [8 - r for r in range(8) for c in range(8) if g[r][c] and g[r][c].islower()]
-            return np.mean(br) - np.mean(wr) if wr and br else 0.0
-
-        tries = []
-        for name, k in ROTATIONS.items():
-            if k is not None:
-                res = rec.predict(img, board_corners(pts, name), legal=legal, turn=turn)
-                tries.append((-colour_split(res["grid"]), name, res))
-        _, rot, res = min(tries, key=lambda t: t[0])
+        # light-square parity of the photo + where White's and Black's pieces sit (chesssnap.pipeline)
+        k, res = analyse_rotations(rec, img, pts, legal=legal, turn=turn)
+        rot = next(name for name, v in ROTATIONS.items() if v == k)
     else:
         res = rec.predict(img, board_corners(pts, rot), legal=legal, turn=turn)
     heat, shaky = confidence_map(res)

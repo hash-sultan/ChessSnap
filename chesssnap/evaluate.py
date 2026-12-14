@@ -14,10 +14,11 @@ import numpy as np
 
 from . import board, chessred, own_photos
 from .engine import PIECES
-from .pipeline import Recognizer
+from .pipeline import Recognizer, analyse_rotations
 
 
-def evaluate(recs, rec, noise=0.0, seed=0, legal=False):
+def evaluate(recs, rec, noise=0.0, seed=0, legal=False, auto=False):
+    """auto=True: full app path - corners found by chesssnap.detect, rotation picked by analyse_rotations."""
     rng = np.random.default_rng(seed)
     rows = []
     n_sq = occ_ok = 0
@@ -30,7 +31,17 @@ def evaluate(recs, rec, noise=0.0, seed=0, legal=False):
         img = cv2.cvtColor(cv2.imread(str(r["path"])), cv2.COLOR_BGR2RGB)
         t0 = time.time()
         corners = r["corners"] + rng.normal(0, noise, (4, 2)).astype(np.float32) if noise else r["corners"]
-        out = rec.predict(img, corners, legal=legal)
+        found = True
+        if auto:
+            from .detect import detect_corners
+            det = detect_corners(img)
+            if det is None:
+                found = False
+                out = {"grid": [[None] * 8 for _ in range(8)]}
+            else:
+                _, out = analyse_rotations(rec, img, det, legal=legal)
+        else:
+            out = rec.predict(img, corners, legal=legal)
         times.append(time.time() - t0)
         wrong, bad = 0, []
         for i in range(8):
@@ -46,12 +57,14 @@ def evaluate(recs, rec, noise=0.0, seed=0, legal=False):
                         piece_tot += 1; piece_ok += gt == pr
                         conf[PIECES.index(gt), PIECES.index(pr)] += 1
         errs.append(wrong); per_cam[r["camera"]].append(wrong)
-        rows.append({"id": r["id"], "camera": r["camera"], "game_id": r["game_id"], "wrong": wrong,
+        rows.append({"id": r["id"], "camera": r["camera"], "game_id": r["game_id"], "wrong": wrong, "board_found": found,
                      "foreshortening": board.foreshortening(r["corners"]), "errors": bad})
     errs = np.array(errs)
     return {
         "corner_noise_px": noise,
         "legal_decoding": legal,
+        "auto_corners": auto,
+        "board_found_rate": float(np.mean([r["board_found"] for r in rows])),
         "images": len(recs),
         "occupancy_acc": occ_ok / n_sq,
         "piece_acc_on_found_pieces": piece_ok / max(piece_tot, 1),
@@ -78,6 +91,7 @@ def main():
     ap.add_argument("--corner-noise", type=float, default=0.0, help="std-dev (px, original resolution) of Gaussian jitter added to each corner")
     ap.add_argument("--tag", default="", help="checkpoint suffix, e.g. _jit (loads occupancy_resnet18_jit.pt, piece_<bb>_jit.pt)")
     ap.add_argument("--own", help="evaluate your own labelled photos in this folder (labels.csv) instead of ChessReD")
+    ap.add_argument("--auto", action="store_true", help="find the corners and rotation automatically, as the app does")
     ap.add_argument("--legal", action="store_true", help="decode the most likely legal position (chesssnap.decode)")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -87,10 +101,10 @@ def main():
     else:
         recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
     rec = Recognizer(Path(a.ckpt) / f"occupancy_resnet18{a.tag}.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}{a.tag}.pt")
-    res = evaluate(recs, rec, a.corner_noise, legal=a.legal)
+    res = evaluate(recs, rec, a.corner_noise, legal=a.legal, auto=a.auto)
     summary = {k: v for k, v in res.items() if k not in ("confusion_matrix", "per_piece_recall", "per_image")}
     print(json.dumps(summary, indent=2))
-    noise_tag = (f"_noise{a.corner_noise:g}" if a.corner_noise else "") + ("_legal" if a.legal else "")
+    noise_tag = (f"_noise{a.corner_noise:g}" if a.corner_noise else "") + ("_legal" if a.legal else "") + ("_auto" if a.auto else "")
     out = Path(a.out or f"results/eval_{a.split}_{a.piece_backbone}{a.tag}{noise_tag}.json")
     out.parent.mkdir(exist_ok=True, parents=True)
     json.dump(res, open(out, "w"), indent=2)

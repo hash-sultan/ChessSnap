@@ -67,6 +67,8 @@ def main():
     ap.add_argument("--bs", type=int, default=128)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--init", help="start from this checkpoint's weights instead of ImageNet (same backbone and task), "
+                                   "e.g. to adapt the _jit models to upright crops on a CPU")
     a = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -78,7 +80,14 @@ def main():
     weights = (counts.sum() / (ncls * counts)).to(device)
     tl = DataLoader(tr, a.bs, shuffle=True, num_workers=a.workers, pin_memory=device == "cuda")
     vl = DataLoader(va, a.bs, num_workers=a.workers)
-    model = make_model(a.backbone, ncls).to(device)
+    model = make_model(a.backbone, ncls, pretrained=not a.init)
+    if a.init:
+        ck = torch.load(a.init, map_location="cpu")
+        if (ck["backbone"], ck["num_classes"]) != (a.backbone, ncls):
+            raise SystemExit(f"{a.init} is a {ck['backbone']} with {ck['num_classes']} classes")
+        model.load_state_dict(ck["state_dict"])
+        print("initialised from", a.init)
+    model = model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * len(tl))
     loss_fn = nn.CrossEntropyLoss(weight=weights)

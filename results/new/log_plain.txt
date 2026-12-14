@@ -1,0 +1,25 @@
+{
+  "corner_noise_px": 0.0,
+  "legal_decoding": false,
+  "auto_corners": false,
+  "board_found_rate": 1.0,
+  "images": 306,
+  "occupancy_acc": 0.9995915032679739,
+  "piece_acc_on_found_pieces": 0.9828326180257511,
+  "per_square_error_rate": 0.005923202614379085,
+  "board_acc_0_mistakes": 0.7679738562091504,
+  "board_acc_le1_mistake": 0.9281045751633987,
+  "mean_wrong_squares": 0.3790849673202614,
+  "sec_per_image_pipeline": 0.3308222106858796,
+  "per_camera_board_acc": {
+    "Huawei P40 pro": 0.6893203883495146,
+    "Apple iPhone 12": 0.7669902912621359,
+    "Samsung Galaxy S8": 0.85
+  },
+  "per_camera_error_rate": {
+    "Huawei P40 pro": 0.010163834951456311,
+    "Apple iPhone 12": 0.004702669902912621,
+    "Samsung Galaxy S8": 0.0028125
+  }
+}
+saved results/new/eval_test_resnet18_jit_plain.json

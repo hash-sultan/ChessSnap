@@ -8,7 +8,9 @@ misread. Instead we search for the labelling with the highest total log-probabil
 * no pawns on rank 1 or rank 8;
 * at most 8 pawns and 16 pieces per side, and no more promoted pieces than missing pawns
   (e.g. a third white knight needs at least one white pawn gone);
-* optionally, the side that is not to move is not in check.
+* the two kings are not both in check (impossible whoever is to move). The stricter "side not to move is not in
+  check" rule is left out on purpose: the side to move is usually left at its default, and enforcing it then moves
+  correctly read kings out of check.
 
 Search: the king pair is chosen jointly (all legal pairs, 64 x 64), every other square takes its best non-king label,
 then count violations are repaired greedily by the cheapest relabelling that reduces them. The result is exact for
@@ -105,8 +107,10 @@ def legal_decode(probs, turn="w", check_rule=True, eps=1e-6):
         ok = v == 0
         if ok and check_rule:
             from .engine import grid_to_fen
-            bd = chess.Board(grid_to_fen(to_grid(lab), turn))
-            ok = not bd.was_into_check()                  # side not to move must not be in check
+            fen = grid_to_fen(to_grid(lab), "w")
+            white_checked = chess.Board(fen.replace(" w ", " b ")).was_into_check()
+            black_checked = chess.Board(fen).was_into_check()
+            ok = not (white_checked and black_checked)
         if ok:
             chosen = (lab, True)
             break

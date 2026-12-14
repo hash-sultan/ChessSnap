@@ -53,3 +53,47 @@ class Recognizer:
                                for i in range(64)])
         return {"grid": grid, "occ_prob": occ_prob.reshape(8, 8), "piece_prob": piece_prob.reshape(8, 8),
                 "warped": warped, "raw_grid": raw_grid, "changed": changed, "legal_ok": ok}
+
+
+def colour_split(grid):
+    """Mean rank of Black's pieces minus mean rank of White's (positive when White sits at the bottom)."""
+    wr = [8 - r for r in range(8) for c in range(8) if grid[r][c] and grid[r][c].isupper()]
+    br = [8 - r for r in range(8) for c in range(8) if grid[r][c] and grid[r][c].islower()]
+    return float(np.mean(br) - np.mean(wr)) if wr and br else 0.0
+
+
+def light_square_parity(img_rgb, corners):
+    """How much brighter the a8-parity squares are than the others (grey levels) for corners [a8, h8, h1, a1].
+
+    a8 and h1 are light squares on every chessboard ("light square on the right"). A positive value says the corner
+    labelling has the right parity; turning the board by 90 degrees flips the sign. Uses the median of small central
+    patches, so the pieces standing on some squares do not swamp it.
+    """
+    import cv2
+    w = cv2.cvtColor(board.warp(img_rgb, corners), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    s, m = board.SQUARE, board.MARGIN
+    vals = [[], []]
+    for r in range(8):
+        for c in range(8):
+            y, x = m + r * s + s // 4, m + c * s + s // 4
+            vals[(r + c) % 2].append(np.median(w[y:y + s // 2, x:x + s // 2]))
+    return float(np.median(vals[0]) - np.median(vals[1]))
+
+
+def analyse_rotations(rec, img_rgb, pts, legal=True, turn="w", min_contrast=12.0):
+    """Board corners in any order -> (k, result) for the most plausible of the 4 board rotations.
+
+    Two cues: the light-square parity of the photo (rules out two of the four rotations when the squares contrast
+    clearly) and where the recognised colours sit (White's pieces low, Black's high, as in a real game).
+    """
+    base = board.order_corners(pts)
+    tries = []
+    for k in range(4):
+        c = np.roll(base, -k, axis=0)
+        par = light_square_parity(img_rgb, c)
+        res = rec.predict(img_rgb, c, legal=legal, turn=turn)
+        tries.append((k, par, colour_split(res["grid"]), res))
+    strong = [t for t in tries if t[1] > min_contrast]
+    pool = strong if len(strong) == 2 else tries
+    k, _, _, res = max(pool, key=lambda t: t[2])
+    return k, res

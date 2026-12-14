@@ -69,3 +69,15 @@ def test_castling_rights_and_fen():
     assert decode.castling_rights(g) == "Qkq"
     fen = engine.grid_to_fen(_start(), "w", decode.castling_rights(_start()))
     assert fen == "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+
+def test_light_square_parity_on_bundled_photos():
+    import json
+    from pathlib import Path
+    import cv2
+    from chesssnap.pipeline import light_square_parity
+    ex = Path(__file__).resolve().parent.parent / "app" / "examples"
+    for e in json.load(open(ex / "examples.json")):
+        img = cv2.cvtColor(cv2.imread(str(ex / e["file"])), cv2.COLOR_BGR2RGB)
+        c = np.array(e["corners"], np.float32)
+        assert light_square_parity(img, c) > 12 and light_square_parity(img, np.roll(c, -1, axis=0)) < -12
