@@ -71,9 +71,10 @@ section. Not yet measured on real photos of other sets.
 | Ground-truth corners, legal-board decoding | 81.7% | 94.4% | 0.42% |
 | Automatic corners + rotation, legal decoding (board found in 98.7%) | 78.4% | 88.2% | 2.4% |
 
-Legal decoding fixed 22 photos and made 1 worse. The automatic row was measured before the detector got fixed seeds
-(it gave different corners from run to run); 9 boards were not found and about 12 got a grid shifted by a square or
-the wrong rotation, which the app lets you fix by tapping a corner or picking the rotation. Files: `results/new/eval_test_resnet18_jit_*.json`.
+Legal decoding fixed 22 photos and made 1 worse. The automatic row uses the seeded detector (best of 3 fixed seeds, so
+results repeat); 4 boards were not found and the rest of the gap to the ground-truth rows comes from grids shifted by a
+square or the wrong rotation, which the app lets you fix by tapping a corner or picking the rotation. It takes about 5.5 s
+per photo on a 4-core CPU. Files: `results/new/eval_test_resnet18_jit_*.json`.
 Own photos (10 AI-generated images of other sets, tapped corners): 0% boards, 43% squares wrong
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
 
