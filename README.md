@@ -69,6 +69,7 @@ section. Not yet measured on real photos of other sets.
 | Published end-to-end baseline (Masouris & van Gemert, 2024) | 15.26% | — | — |
 | Ground-truth corners, per-square top guess | 76.8% | 92.8% | 0.59% |
 | Ground-truth corners, legal-board decoding | 81.7% | 94.4% | 0.42% |
+| Ground-truth corners, legal decoding, upright occupancy net (`_up`) + `_jit` piece net | 83.0% | 94.1% | 0.41% |
 | Automatic corners + rotation, legal decoding (board found in 98.7%) | 78.4% | 88.2% | 2.4% |
 
 Legal decoding fixed 22 photos and made 1 worse. The automatic row uses the seeded detector (best of 3 fixed seeds, so

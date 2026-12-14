@@ -35,10 +35,11 @@ _rec = None
 def get_recognizer():
     global _rec
     if _rec is None:
-        # prefer upright-crop models (notebook 04), then jitter-trained (robust to imprecise taps), then clean-trained
-        tag = next((t for t in ("_up", "_jit") if (CKPT / f"occupancy_resnet18{t}.pt").exists()
-                    and (CKPT / f"piece_resnet18{t}.pt").exists()), "")
-        occ, piece = CKPT / f"occupancy_resnet18{tag}.pt", CKPT / f"piece_resnet18{tag}.pt"
+        # for each net: prefer upright-crop models (notebook 04), then jitter-trained (robust to imprecise taps),
+        # then clean-trained. The nets may differ in crop style; the Recognizer gives each its own crops.
+        def pick(name):
+            return next((p for t in ("_up", "_jit", "") if (p := CKPT / f"{name}{t}.pt").exists()), CKPT / f"{name}.pt")
+        occ, piece = pick("occupancy_resnet18"), pick("piece_resnet18")
         print("Loading models:", occ.name, piece.name)
         if not (occ.exists() and piece.exists()):
             raise gr.Error("Model checkpoints not found in ./checkpoints (see README).")
