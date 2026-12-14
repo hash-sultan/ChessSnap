@@ -1,0 +1,6267 @@
+{
+  "corner_noise_px": 0.0,
+  "legal_decoding": true,
+  "auto_corners": true,
+  "board_found_rate": 0.9705882352941176,
+  "images": 306,
+  "occupancy_acc": 0.9736008986928104,
+  "piece_acc_on_found_pieces": 0.9786150712830958,
+  "per_square_error_rate": 0.03283292483660131,
+  "board_acc_0_mistakes": 0.7647058823529411,
+  "board_acc_le1_mistake": 0.8660130718954249,
+  "mean_wrong_squares": 2.1013071895424837,
+  "sec_per_image_pipeline": 2.855749099083196,
+  "per_camera_board_acc": {
+    "Huawei P40 pro": 0.7475728155339806,
+    "Apple iPhone 12": 0.7184466019417476,
+    "Samsung Galaxy S8": 0.83
+  },
+  "per_camera_error_rate": {
+    "Huawei P40 pro": 0.023361650485436893,
+    "Apple iPhone 12": 0.05825242718446602,
+    "Samsung Galaxy S8": 0.01640625
+  },
+  "per_piece_recall": {
+    "r": 0.9168591224018475,
+    "n": 0.89568345323741,
+    "b": 0.8817567567567568,
+    "q": 0.8980891719745223,
+    "k": 0.9281045751633987,
+    "p": 0.924956369982548,
+    "P": 0.9267241379310345,
+    "R": 0.9191685912240185,
+    "N": 0.8705035971223022,
+    "B": 0.8980263157894737,
+    "Q": 0.88125,
+    "K": 0.9313725490196079
+  },
+  "per_image": [
+    {
+      "id": 0,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7906067967414856,
+      "errors": []
+    },
+    {
+      "id": 1,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7539275884628296,
+      "errors": [
+        [
+          "d1",
+          "Q",
+          "R"
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8068918585777283,
+      "errors": []
+    },
+    {
+      "id": 3,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8353003859519958,
+      "errors": []
+    },
+    {
+      "id": 4,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7989044785499573,
+      "errors": []
+    },
+    {
+      "id": 5,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.6705699563026428,
+      "errors": []
+    },
+    {
+      "id": 6,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8157888054847717,
+      "errors": []
+    },
+    {
+      "id": 7,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8198009729385376,
+      "errors": []
+    },
+    {
+      "id": 8,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8347955942153931,
+      "errors": []
+    },
+    {
+      "id": 9,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.8077295422554016,
+      "errors": [
+        [
+          "b8",
+          "n",
+          "b"
+        ],
+        [
+          "g7",
+          "p",
+          "n"
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8001813888549805,
+      "errors": []
+    },
+    {
+      "id": 11,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 5,
+      "board_found": true,
+      "foreshortening": 0.8118122220039368,
+      "errors": [
+        [
+          "d8",
+          "q",
+          "k"
+        ],
+        [
+          "e8",
+          "k",
+          "r"
+        ],
+        [
+          "d7",
+          "n",
+          "q"
+        ],
+        [
+          "g7",
+          "p",
+          "b"
+        ],
+        [
+          "f5",
+          "b",
+          "n"
+        ]
+      ]
+    },
+    {
+      "id": 12,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7836087346076965,
+      "errors": []
+    },
+    {
+      "id": 13,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8768972158432007,
+      "errors": []
+    },
+    {
+      "id": 14,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8421041369438171,
+      "errors": []
+    },
+    {
+      "id": 15,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.6873655915260315,
+      "errors": []
+    },
+    {
+      "id": 16,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.780371367931366,
+      "errors": []
+    },
+    {
+      "id": 17,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7719840407371521,
+      "errors": []
+    },
+    {
+      "id": 18,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.793677031993866,
+      "errors": []
+    },
+    {
+      "id": 19,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7719526290893555,
+      "errors": []
+    },
+    {
+      "id": 20,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7520576119422913,
+      "errors": [
+        [
+          "d4",
+          "P",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7802065014839172,
+      "errors": []
+    },
+    {
+      "id": 22,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8368184566497803,
+      "errors": []
+    },
+    {
+      "id": 23,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.828406035900116,
+      "errors": []
+    },
+    {
+      "id": 24,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 4,
+      "board_found": true,
+      "foreshortening": 0.7208325266838074,
+      "errors": [
+        [
+          "a8",
+          "r",
+          "b"
+        ],
+        [
+          "d7",
+          "n",
+          "p"
+        ],
+        [
+          "e7",
+          "q",
+          "r"
+        ],
+        [
+          "d3",
+          "b",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 25,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.6551623344421387,
+      "errors": [
+        [
+          "b3",
+          null,
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 26,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.804678201675415,
+      "errors": [
+        [
+          "b2",
+          "B",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 27,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8364807367324829,
+      "errors": []
+    },
+    {
+      "id": 28,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.813079833984375,
+      "errors": []
+    },
+    {
+      "id": 29,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8567317128181458,
+      "errors": [
+        [
+          "d6",
+          "b",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 30,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7966912388801575,
+      "errors": [
+        [
+          "c3",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 31,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8086602091789246,
+      "errors": [
+        [
+          "c3",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 32,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 3,
+      "board_found": true,
+      "foreshortening": 0.7032613158226013,
+      "errors": [
+        [
+          "h6",
+          "p",
+          "b"
+        ],
+        [
+          "g4",
+          "n",
+          "b"
+        ],
+        [
+          "d2",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 33,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.8142269253730774,
+      "errors": [
+        [
+          "g4",
+          "n",
+          "b"
+        ],
+        [
+          "d2",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 34,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8746886253356934,
+      "errors": []
+    },
+    {
+      "id": 35,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7611135244369507,
+      "errors": [
+        [
+          "g4",
+          "n",
+          "p"
+        ],
+        [
+          "d2",
+          "N",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 36,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 31,
+      "board_found": true,
+      "foreshortening": 0.8066858053207397,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "d8",
+          null,
+          "n"
+        ],
+        [
+          "e8",
+          "r",
+          null
+        ],
+        [
+          "f8",
+          null,
+          "k"
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "d7",
+          "n",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          null,
+          "p"
+        ],
+        [
+          "e6",
+          null,
+          "n"
+        ],
+        [
+          "f6",
+          null,
+          "q"
+        ],
+        [
+          "h6",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          null,
+          "P"
+        ],
+        [
+          "d5",
+          "p",
+          "P"
+        ],
+        [
+          "e5",
+          "n",
+          null
+        ],
+        [
+          "g5",
+          "q",
+          null
+        ],
+        [
+          "d4",
+          "P",
+          "Q"
+        ],
+        [
+          "f4",
+          "P",
+          "K"
+        ],
+        [
+          "a3",
+          "P",
+          null
+        ],
+        [
+          "c3",
+          "N",
+          null
+        ],
+        [
+          "d3",
+          "Q",
+          "N"
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "f3",
+          null,
+          "P"
+        ],
+        [
+          "g3",
+          "K",
+          null
+        ],
+        [
+          "b2",
+          "B",
+          "R"
+        ],
+        [
+          "d2",
+          "N",
+          null
+        ],
+        [
+          "e2",
+          null,
+          "R"
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "e1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 37,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7274620532989502,
+      "errors": []
+    },
+    {
+      "id": 38,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8906008005142212,
+      "errors": []
+    },
+    {
+      "id": 39,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7755526900291443,
+      "errors": []
+    },
+    {
+      "id": 40,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8566280007362366,
+      "errors": []
+    },
+    {
+      "id": 41,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 3,
+      "board_found": true,
+      "foreshortening": 0.7598440647125244,
+      "errors": [
+        [
+          "c5",
+          "N",
+          "R"
+        ],
+        [
+          "d5",
+          "p",
+          "n"
+        ],
+        [
+          "e3",
+          "P",
+          "n"
+        ]
+      ]
+    },
+    {
+      "id": 42,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8146165609359741,
+      "errors": []
+    },
+    {
+      "id": 43,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8980181217193604,
+      "errors": []
+    },
+    {
+      "id": 44,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7895265817642212,
+      "errors": []
+    },
+    {
+      "id": 45,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8656474947929382,
+      "errors": []
+    },
+    {
+      "id": 46,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7794685959815979,
+      "errors": []
+    },
+    {
+      "id": 47,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 30,
+      "board_found": true,
+      "foreshortening": 0.776389479637146,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          null,
+          "R"
+        ],
+        [
+          "e8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          "b"
+        ],
+        [
+          "c7",
+          null,
+          "n"
+        ],
+        [
+          "e7",
+          null,
+          "P"
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          "p",
+          null
+        ],
+        [
+          "f6",
+          null,
+          "P"
+        ],
+        [
+          "g6",
+          null,
+          "p"
+        ],
+        [
+          "h6",
+          "p",
+          null
+        ],
+        [
+          "b5",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          "P",
+          null
+        ],
+        [
+          "d5",
+          "p",
+          null
+        ],
+        [
+          "f5",
+          null,
+          "p"
+        ],
+        [
+          "b4",
+          "P",
+          "R"
+        ],
+        [
+          "d4",
+          null,
+          "P"
+        ],
+        [
+          "a3",
+          "P",
+          null
+        ],
+        [
+          "d3",
+          null,
+          "N"
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "g3",
+          "K",
+          null
+        ],
+        [
+          "h3",
+          null,
+          "p"
+        ],
+        [
+          "b2",
+          "n",
+          null
+        ],
+        [
+          "c2",
+          null,
+          "P"
+        ],
+        [
+          "d2",
+          null,
+          "K"
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "e1",
+          "R",
+          null
+        ],
+        [
+          "g1",
+          null,
+          "k"
+        ]
+      ]
+    },
+    {
+      "id": 48,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8634214997291565,
+      "errors": []
+    },
+    {
+      "id": 49,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8041447997093201,
+      "errors": []
+    },
+    {
+      "id": 50,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7584904432296753,
+      "errors": []
+    },
+    {
+      "id": 51,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8266779780387878,
+      "errors": []
+    },
+    {
+      "id": 52,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8700569868087769,
+      "errors": []
+    },
+    {
+      "id": 53,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8115571141242981,
+      "errors": []
+    },
+    {
+      "id": 54,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 19,
+      "board_found": false,
+      "foreshortening": 0.7763710618019104,
+      "errors": [
+        [
+          "e8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          "p",
+          null
+        ],
+        [
+          "g6",
+          "r",
+          null
+        ],
+        [
+          "h6",
+          "p",
+          null
+        ],
+        [
+          "b5",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          "P",
+          null
+        ],
+        [
+          "d5",
+          "p",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          null
+        ],
+        [
+          "c4",
+          "n",
+          null
+        ],
+        [
+          "d4",
+          "N",
+          null
+        ],
+        [
+          "a3",
+          "P",
+          null
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "e2",
+          "R",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "K",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 55,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 20,
+      "board_found": true,
+      "foreshortening": 0.842534601688385,
+      "errors": [
+        [
+          "e8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          "n"
+        ],
+        [
+          "a7",
+          null,
+          "B"
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "g6",
+          "r",
+          "n"
+        ],
+        [
+          "h6",
+          "p",
+          "k"
+        ],
+        [
+          "b5",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          "P",
+          null
+        ],
+        [
+          "e5",
+          null,
+          "p"
+        ],
+        [
+          "a4",
+          "P",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          null
+        ],
+        [
+          "c4",
+          "n",
+          "P"
+        ],
+        [
+          "e4",
+          null,
+          "N"
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "a2",
+          null,
+          "p"
+        ],
+        [
+          "e2",
+          "R",
+          null
+        ],
+        [
+          "f2",
+          null,
+          "N"
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "c1",
+          null,
+          "R"
+        ]
+      ]
+    },
+    {
+      "id": 56,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8551382422447205,
+      "errors": []
+    },
+    {
+      "id": 57,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8334150314331055,
+      "errors": [
+        [
+          "d4",
+          "N",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 58,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8378432393074036,
+      "errors": []
+    },
+    {
+      "id": 59,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8091951012611389,
+      "errors": []
+    },
+    {
+      "id": 60,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7939229011535645,
+      "errors": []
+    },
+    {
+      "id": 61,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8547807335853577,
+      "errors": []
+    },
+    {
+      "id": 62,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7912870645523071,
+      "errors": [
+        [
+          "e2",
+          "R",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 63,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8353636264801025,
+      "errors": []
+    },
+    {
+      "id": 64,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 4,
+      "board_found": true,
+      "foreshortening": 0.6843360066413879,
+      "errors": [
+        [
+          "h6",
+          "p",
+          "P"
+        ],
+        [
+          "c5",
+          "P",
+          "p"
+        ],
+        [
+          "d4",
+          "N",
+          "b"
+        ],
+        [
+          "e4",
+          "r",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 65,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8843796849250793,
+      "errors": []
+    },
+    {
+      "id": 66,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8664827942848206,
+      "errors": []
+    },
+    {
+      "id": 67,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8433706164360046,
+      "errors": []
+    },
+    {
+      "id": 68,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8551684021949768,
+      "errors": [
+        [
+          "b4",
+          "P",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 69,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 15,
+      "board_found": false,
+      "foreshortening": 0.8799910545349121,
+      "errors": [
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          "p",
+          null
+        ],
+        [
+          "g6",
+          "r",
+          null
+        ],
+        [
+          "h6",
+          "p",
+          null
+        ],
+        [
+          "b5",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          "P",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          null
+        ],
+        [
+          "d4",
+          "N",
+          null
+        ],
+        [
+          "e4",
+          "r",
+          null
+        ],
+        [
+          "g4",
+          "n",
+          null
+        ],
+        [
+          "d2",
+          "R",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "g1",
+          "K",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 70,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8521468639373779,
+      "errors": []
+    },
+    {
+      "id": 71,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7531296610832214,
+      "errors": [
+        [
+          "h4",
+          null,
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 72,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.84940105676651,
+      "errors": []
+    },
+    {
+      "id": 73,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8226065635681152,
+      "errors": []
+    },
+    {
+      "id": 74,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8715248107910156,
+      "errors": []
+    },
+    {
+      "id": 75,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.808142900466919,
+      "errors": []
+    },
+    {
+      "id": 76,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8254601955413818,
+      "errors": []
+    },
+    {
+      "id": 77,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8396309614181519,
+      "errors": []
+    },
+    {
+      "id": 78,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.828667163848877,
+      "errors": []
+    },
+    {
+      "id": 79,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7746952772140503,
+      "errors": []
+    },
+    {
+      "id": 80,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8546572923660278,
+      "errors": []
+    },
+    {
+      "id": 81,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7816566824913025,
+      "errors": []
+    },
+    {
+      "id": 82,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8295263648033142,
+      "errors": []
+    },
+    {
+      "id": 83,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7507197260856628,
+      "errors": []
+    },
+    {
+      "id": 84,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8094831109046936,
+      "errors": []
+    },
+    {
+      "id": 85,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7443090081214905,
+      "errors": []
+    },
+    {
+      "id": 86,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7686572670936584,
+      "errors": []
+    },
+    {
+      "id": 87,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7772002816200256,
+      "errors": []
+    },
+    {
+      "id": 88,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8633716106414795,
+      "errors": []
+    },
+    {
+      "id": 89,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8188617825508118,
+      "errors": []
+    },
+    {
+      "id": 90,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8504772782325745,
+      "errors": []
+    },
+    {
+      "id": 91,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.728766918182373,
+      "errors": []
+    },
+    {
+      "id": 92,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8716667294502258,
+      "errors": []
+    },
+    {
+      "id": 93,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8040598630905151,
+      "errors": []
+    },
+    {
+      "id": 94,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8816738128662109,
+      "errors": []
+    },
+    {
+      "id": 95,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8348683714866638,
+      "errors": []
+    },
+    {
+      "id": 96,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.884929358959198,
+      "errors": []
+    },
+    {
+      "id": 97,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7242589592933655,
+      "errors": []
+    },
+    {
+      "id": 98,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8884519934654236,
+      "errors": []
+    },
+    {
+      "id": 99,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7877673506736755,
+      "errors": [
+        [
+          "d2",
+          "r",
+          "n"
+        ]
+      ]
+    },
+    {
+      "id": 100,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8378605842590332,
+      "errors": []
+    },
+    {
+      "id": 101,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7635871767997742,
+      "errors": []
+    },
+    {
+      "id": 102,
+      "camera": "Huawei P40 pro",
+      "game_id": 0,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8110594153404236,
+      "errors": [
+        [
+          "a8",
+          "R",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 3904,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8405636548995972,
+      "errors": []
+    },
+    {
+      "id": 3905,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 43,
+      "board_found": true,
+      "foreshortening": 0.7675876021385193,
+      "errors": [
+        [
+          "a8",
+          "r",
+          "b"
+        ],
+        [
+          "b8",
+          "n",
+          null
+        ],
+        [
+          "c8",
+          "b",
+          null
+        ],
+        [
+          "d8",
+          "q",
+          null
+        ],
+        [
+          "e8",
+          "k",
+          null
+        ],
+        [
+          "f8",
+          "b",
+          "k"
+        ],
+        [
+          "g8",
+          "n",
+          "R"
+        ],
+        [
+          "h8",
+          "r",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "p",
+          null
+        ],
+        [
+          "d7",
+          "p",
+          null
+        ],
+        [
+          "e7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          "P"
+        ],
+        [
+          "g7",
+          "p",
+          "N"
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          null,
+          "p"
+        ],
+        [
+          "f6",
+          null,
+          "P"
+        ],
+        [
+          "g6",
+          null,
+          "B"
+        ],
+        [
+          "a5",
+          null,
+          "p"
+        ],
+        [
+          "d5",
+          null,
+          "P"
+        ],
+        [
+          "g5",
+          null,
+          "K"
+        ],
+        [
+          "a4",
+          null,
+          "p"
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "f4",
+          null,
+          "P"
+        ],
+        [
+          "g4",
+          null,
+          "Q"
+        ],
+        [
+          "a3",
+          null,
+          "p"
+        ],
+        [
+          "f3",
+          null,
+          "P"
+        ],
+        [
+          "g3",
+          null,
+          "B"
+        ],
+        [
+          "h3",
+          null,
+          "P"
+        ],
+        [
+          "a2",
+          "P",
+          "p"
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "d2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          "N"
+        ],
+        [
+          "g2",
+          "P",
+          "N"
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          "b"
+        ],
+        [
+          "b1",
+          "N",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "g1",
+          "N",
+          "R"
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3906,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.9098126292228699,
+      "errors": []
+    },
+    {
+      "id": 3907,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 38,
+      "board_found": true,
+      "foreshortening": 0.904740571975708,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          "n",
+          null
+        ],
+        [
+          "c8",
+          "b",
+          null
+        ],
+        [
+          "d8",
+          "q",
+          null
+        ],
+        [
+          "e8",
+          "k",
+          null
+        ],
+        [
+          "f8",
+          "b",
+          null
+        ],
+        [
+          "g8",
+          "n",
+          null
+        ],
+        [
+          "h8",
+          "r",
+          null
+        ],
+        [
+          "a7",
+          "p",
+          "r"
+        ],
+        [
+          "b7",
+          "p",
+          "n"
+        ],
+        [
+          "c7",
+          "p",
+          "q"
+        ],
+        [
+          "d7",
+          null,
+          "k"
+        ],
+        [
+          "e7",
+          "p",
+          "n"
+        ],
+        [
+          "f7",
+          "p",
+          "r"
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          null,
+          "p"
+        ],
+        [
+          "b6",
+          null,
+          "p"
+        ],
+        [
+          "e6",
+          null,
+          "p"
+        ],
+        [
+          "f6",
+          null,
+          "p"
+        ],
+        [
+          "c5",
+          null,
+          "p"
+        ],
+        [
+          "d4",
+          "P",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "c3",
+          null,
+          "P"
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "b1",
+          "N",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "f1",
+          "B",
+          "K"
+        ],
+        [
+          "g1",
+          "N",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3908,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.827337384223938,
+      "errors": []
+    },
+    {
+      "id": 3909,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 32,
+      "board_found": false,
+      "foreshortening": 0.7611106634140015,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          "n",
+          null
+        ],
+        [
+          "c8",
+          "b",
+          null
+        ],
+        [
+          "d8",
+          "q",
+          null
+        ],
+        [
+          "e8",
+          "k",
+          null
+        ],
+        [
+          "f8",
+          "b",
+          null
+        ],
+        [
+          "h8",
+          "r",
+          null
+        ],
+        [
+          "a7",
+          "p",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "p",
+          null
+        ],
+        [
+          "e7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          "p",
+          null
+        ],
+        [
+          "f6",
+          "n",
+          null
+        ],
+        [
+          "d4",
+          "P",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "c3",
+          "N",
+          null
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "f1",
+          "B",
+          null
+        ],
+        [
+          "g1",
+          "N",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3910,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8647485971450806,
+      "errors": []
+    },
+    {
+      "id": 3911,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.796164870262146,
+      "errors": []
+    },
+    {
+      "id": 3912,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8375788927078247,
+      "errors": []
+    },
+    {
+      "id": 3913,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7637966275215149,
+      "errors": []
+    },
+    {
+      "id": 3914,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7904733419418335,
+      "errors": []
+    },
+    {
+      "id": 3915,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.827526330947876,
+      "errors": []
+    },
+    {
+      "id": 3916,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7486975789070129,
+      "errors": [
+        [
+          "b7",
+          "p",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": 3917,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 32,
+      "board_found": false,
+      "foreshortening": 0.8728940486907959,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          "n",
+          null
+        ],
+        [
+          "e8",
+          "k",
+          null
+        ],
+        [
+          "f8",
+          "b",
+          null
+        ],
+        [
+          "h8",
+          "r",
+          null
+        ],
+        [
+          "a7",
+          "p",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          "p",
+          null
+        ],
+        [
+          "f6",
+          "n",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "d5",
+          "P",
+          null
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "g4",
+          "b",
+          null
+        ],
+        [
+          "c3",
+          "N",
+          null
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "f1",
+          "B",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3918,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7467190027236938,
+      "errors": []
+    },
+    {
+      "id": 3919,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7748903036117554,
+      "errors": []
+    },
+    {
+      "id": 3920,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7603850364685059,
+      "errors": []
+    },
+    {
+      "id": 3921,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 30,
+      "board_found": false,
+      "foreshortening": 0.8983108401298523,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "e8",
+          "k",
+          null
+        ],
+        [
+          "f8",
+          "b",
+          null
+        ],
+        [
+          "h8",
+          "r",
+          null
+        ],
+        [
+          "a7",
+          "p",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "d7",
+          "n",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          "p",
+          null
+        ],
+        [
+          "f6",
+          "n",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "b5",
+          "B",
+          null
+        ],
+        [
+          "d5",
+          "N",
+          null
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "g4",
+          "b",
+          null
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3922,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7841454744338989,
+      "errors": []
+    },
+    {
+      "id": 3923,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8250277638435364,
+      "errors": []
+    },
+    {
+      "id": 3924,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7964698672294617,
+      "errors": []
+    },
+    {
+      "id": 3925,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7257829904556274,
+      "errors": [
+        [
+          "d7",
+          "n",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 3926,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7613356709480286,
+      "errors": []
+    },
+    {
+      "id": 3927,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 5,
+      "board_found": true,
+      "foreshortening": 0.7580493688583374,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "a7",
+          null,
+          "r"
+        ],
+        [
+          "b7",
+          "p",
+          "n"
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3928,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 28,
+      "board_found": false,
+      "foreshortening": 0.7179412245750427,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "f8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "d7",
+          "n",
+          null
+        ],
+        [
+          "e7",
+          "b",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          "p",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "d5",
+          "Q",
+          null
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "a4",
+          "B",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "g4",
+          "b",
+          null
+        ],
+        [
+          "a3",
+          "R",
+          null
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3929,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7983682751655579,
+      "errors": []
+    },
+    {
+      "id": 3930,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8232907652854919,
+      "errors": [
+        [
+          "e3",
+          null,
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 3931,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8476638197898865,
+      "errors": []
+    },
+    {
+      "id": 3932,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.9094379544258118,
+      "errors": [
+        [
+          "e7",
+          "b",
+          "r"
+        ],
+        [
+          "f3",
+          "N",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": 3933,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7819498777389526,
+      "errors": [
+        [
+          "e7",
+          "b",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 3934,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8034301996231079,
+      "errors": []
+    },
+    {
+      "id": 3935,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 39,
+      "board_found": true,
+      "foreshortening": 0.9228519797325134,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          "q",
+          null
+        ],
+        [
+          "f8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          "b"
+        ],
+        [
+          "e7",
+          "b",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          "P"
+        ],
+        [
+          "h7",
+          "p",
+          "R"
+        ],
+        [
+          "a6",
+          "p",
+          "k"
+        ],
+        [
+          "b6",
+          null,
+          "p"
+        ],
+        [
+          "d6",
+          "p",
+          null
+        ],
+        [
+          "e6",
+          null,
+          "b"
+        ],
+        [
+          "g6",
+          null,
+          "P"
+        ],
+        [
+          "a5",
+          "P",
+          "r"
+        ],
+        [
+          "b5",
+          null,
+          "p"
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "f5",
+          null,
+          "N"
+        ],
+        [
+          "g5",
+          null,
+          "P"
+        ],
+        [
+          "a4",
+          "B",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          "b"
+        ],
+        [
+          "d4",
+          null,
+          "p"
+        ],
+        [
+          "e4",
+          "n",
+          "B"
+        ],
+        [
+          "f4",
+          null,
+          "R"
+        ],
+        [
+          "g4",
+          "b",
+          null
+        ],
+        [
+          "h4",
+          null,
+          "K"
+        ],
+        [
+          "b3",
+          "Q",
+          null
+        ],
+        [
+          "c3",
+          null,
+          "p"
+        ],
+        [
+          "e3",
+          "R",
+          null
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "c2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          "B"
+        ],
+        [
+          "a1",
+          null,
+          "q"
+        ],
+        [
+          "b1",
+          null,
+          "n"
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          "B"
+        ],
+        [
+          "f1",
+          null,
+          "Q"
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3936,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7820372581481934,
+      "errors": [
+        [
+          "e7",
+          "b",
+          "q"
+        ]
+      ]
+    },
+    {
+      "id": 3937,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7766183018684387,
+      "errors": [
+        [
+          "e6",
+          "b",
+          "p"
+        ],
+        [
+          "f3",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 3938,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.831253707408905,
+      "errors": [
+        [
+          "f3",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 3939,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7548726797103882,
+      "errors": [
+        [
+          "e6",
+          "b",
+          "p"
+        ],
+        [
+          "f3",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 3940,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8113158941268921,
+      "errors": []
+    },
+    {
+      "id": 3941,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 4,
+      "board_found": true,
+      "foreshortening": 0.8674986362457275,
+      "errors": [
+        [
+          "e7",
+          "b",
+          "r"
+        ],
+        [
+          "e5",
+          "N",
+          "P"
+        ],
+        [
+          "a4",
+          "B",
+          "N"
+        ],
+        [
+          "b1",
+          "Q",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 3942,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7715792655944824,
+      "errors": []
+    },
+    {
+      "id": 3943,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7633551955223083,
+      "errors": [
+        [
+          "e5",
+          "N",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 3944,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8148341178894043,
+      "errors": []
+    },
+    {
+      "id": 3945,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7402591705322266,
+      "errors": [
+        [
+          "e6",
+          "b",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 3946,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7993456721305847,
+      "errors": []
+    },
+    {
+      "id": 3947,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7824987173080444,
+      "errors": []
+    },
+    {
+      "id": 3948,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8153170347213745,
+      "errors": []
+    },
+    {
+      "id": 3949,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7027534246444702,
+      "errors": [
+        [
+          "e6",
+          "b",
+          "p"
+        ],
+        [
+          "f1",
+          "R",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 3950,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 33,
+      "board_found": true,
+      "foreshortening": 0.7609564661979675,
+      "errors": [
+        [
+          "a8",
+          "r",
+          "b"
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "a7",
+          null,
+          "p"
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "e7",
+          "b",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          "P"
+        ],
+        [
+          "g7",
+          "p",
+          "K"
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "b6",
+          "N",
+          null
+        ],
+        [
+          "e6",
+          "b",
+          null
+        ],
+        [
+          "f6",
+          null,
+          "P"
+        ],
+        [
+          "g6",
+          null,
+          "R"
+        ],
+        [
+          "a5",
+          "P",
+          "b"
+        ],
+        [
+          "b5",
+          null,
+          "b"
+        ],
+        [
+          "e5",
+          null,
+          "n"
+        ],
+        [
+          "h5",
+          null,
+          "P"
+        ],
+        [
+          "a4",
+          "B",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          null
+        ],
+        [
+          "a3",
+          "B",
+          "q"
+        ],
+        [
+          "e3",
+          "n",
+          null
+        ],
+        [
+          "a2",
+          null,
+          "p"
+        ],
+        [
+          "b2",
+          null,
+          "N"
+        ],
+        [
+          "d2",
+          null,
+          "P"
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          "Q"
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "b1",
+          "Q",
+          "R"
+        ],
+        [
+          "c1",
+          null,
+          "k"
+        ],
+        [
+          "d1",
+          null,
+          "B"
+        ],
+        [
+          "e1",
+          null,
+          "B"
+        ],
+        [
+          "f1",
+          "R",
+          null
+        ],
+        [
+          "g1",
+          "K",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3951,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 22,
+      "board_found": false,
+      "foreshortening": 0.8306074142456055,
+      "errors": [
+        [
+          "a8",
+          "N",
+          null
+        ],
+        [
+          "f8",
+          "r",
+          null
+        ],
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "e7",
+          "b",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "e6",
+          "b",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "a4",
+          "B",
+          null
+        ],
+        [
+          "b4",
+          "P",
+          null
+        ],
+        [
+          "a3",
+          "B",
+          null
+        ],
+        [
+          "e3",
+          "n",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "b1",
+          "Q",
+          null
+        ],
+        [
+          "f1",
+          "R",
+          null
+        ],
+        [
+          "g1",
+          "K",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3952,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8394331336021423,
+      "errors": []
+    },
+    {
+      "id": 3953,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7663482427597046,
+      "errors": [
+        [
+          "a4",
+          "B",
+          "R"
+        ]
+      ]
+    },
+    {
+      "id": 3954,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8448667526245117,
+      "errors": []
+    },
+    {
+      "id": 3955,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7815341353416443,
+      "errors": []
+    },
+    {
+      "id": 3956,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8034700751304626,
+      "errors": []
+    },
+    {
+      "id": 3957,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7939336895942688,
+      "errors": []
+    },
+    {
+      "id": 3958,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7932558059692383,
+      "errors": []
+    },
+    {
+      "id": 3959,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7962155938148499,
+      "errors": []
+    },
+    {
+      "id": 3960,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8044580221176147,
+      "errors": []
+    },
+    {
+      "id": 3961,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8694229125976562,
+      "errors": []
+    },
+    {
+      "id": 3962,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8012745976448059,
+      "errors": []
+    },
+    {
+      "id": 3963,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8009256720542908,
+      "errors": []
+    },
+    {
+      "id": 3964,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8160578608512878,
+      "errors": []
+    },
+    {
+      "id": 3965,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7960934042930603,
+      "errors": []
+    },
+    {
+      "id": 3966,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7560264468193054,
+      "errors": []
+    },
+    {
+      "id": 3967,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8012133836746216,
+      "errors": [
+        [
+          "g7",
+          "p",
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": 3968,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7967479825019836,
+      "errors": []
+    },
+    {
+      "id": 3969,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7792935371398926,
+      "errors": []
+    },
+    {
+      "id": 3970,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.755919873714447,
+      "errors": []
+    },
+    {
+      "id": 3971,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7914244532585144,
+      "errors": []
+    },
+    {
+      "id": 3972,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 26,
+      "board_found": true,
+      "foreshortening": 0.7482535243034363,
+      "errors": [
+        [
+          "b8",
+          null,
+          "k"
+        ],
+        [
+          "e8",
+          null,
+          "n"
+        ],
+        [
+          "f8",
+          null,
+          "n"
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "k",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "c6",
+          null,
+          "B"
+        ],
+        [
+          "e6",
+          "b",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "f5",
+          null,
+          "b"
+        ],
+        [
+          "h5",
+          "p",
+          null
+        ],
+        [
+          "a4",
+          null,
+          "r"
+        ],
+        [
+          "c4",
+          null,
+          "P"
+        ],
+        [
+          "g4",
+          null,
+          "p"
+        ],
+        [
+          "b3",
+          "B",
+          null
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "g3",
+          null,
+          "n"
+        ],
+        [
+          "a2",
+          null,
+          "K"
+        ],
+        [
+          "b2",
+          null,
+          "P"
+        ],
+        [
+          "e2",
+          null,
+          "p"
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "b1",
+          null,
+          "N"
+        ],
+        [
+          "d1",
+          "r",
+          null
+        ],
+        [
+          "g1",
+          "K",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3973,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8069631457328796,
+      "errors": []
+    },
+    {
+      "id": 3974,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.9046027660369873,
+      "errors": []
+    },
+    {
+      "id": 3975,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.752281129360199,
+      "errors": []
+    },
+    {
+      "id": 3976,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8095828890800476,
+      "errors": []
+    },
+    {
+      "id": 3977,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7486289143562317,
+      "errors": []
+    },
+    {
+      "id": 3978,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8714264631271362,
+      "errors": []
+    },
+    {
+      "id": 3979,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.750649094581604,
+      "errors": []
+    },
+    {
+      "id": 3980,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8701434135437012,
+      "errors": []
+    },
+    {
+      "id": 3981,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8633413910865784,
+      "errors": []
+    },
+    {
+      "id": 3982,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7562317848205566,
+      "errors": []
+    },
+    {
+      "id": 3983,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8630444407463074,
+      "errors": []
+    },
+    {
+      "id": 3984,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8020034432411194,
+      "errors": []
+    },
+    {
+      "id": 3985,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8074774742126465,
+      "errors": []
+    },
+    {
+      "id": 3986,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.850223183631897,
+      "errors": []
+    },
+    {
+      "id": 3987,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8429026007652283,
+      "errors": []
+    },
+    {
+      "id": 3988,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 10,
+      "board_found": false,
+      "foreshortening": 0.7741079330444336,
+      "errors": [
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "a5",
+          "P",
+          null
+        ],
+        [
+          "c5",
+          "k",
+          null
+        ],
+        [
+          "e4",
+          "P",
+          null
+        ],
+        [
+          "f4",
+          "P",
+          null
+        ],
+        [
+          "e3",
+          "K",
+          null
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 3989,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7980185151100159,
+      "errors": []
+    },
+    {
+      "id": 3990,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7865563035011292,
+      "errors": []
+    },
+    {
+      "id": 3991,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8451247811317444,
+      "errors": []
+    },
+    {
+      "id": 3992,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8839710354804993,
+      "errors": []
+    },
+    {
+      "id": 3993,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7967576384544373,
+      "errors": []
+    },
+    {
+      "id": 3994,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8340469598770142,
+      "errors": []
+    },
+    {
+      "id": 3995,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8748711347579956,
+      "errors": []
+    },
+    {
+      "id": 3996,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7752699255943298,
+      "errors": []
+    },
+    {
+      "id": 3997,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7711017727851868,
+      "errors": []
+    },
+    {
+      "id": 3998,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8508817553520203,
+      "errors": []
+    },
+    {
+      "id": 3999,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8442980051040649,
+      "errors": []
+    },
+    {
+      "id": 4000,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.851528525352478,
+      "errors": []
+    },
+    {
+      "id": 4001,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.83663010597229,
+      "errors": []
+    },
+    {
+      "id": 4002,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7448608875274658,
+      "errors": []
+    },
+    {
+      "id": 4003,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8742429614067078,
+      "errors": []
+    },
+    {
+      "id": 4004,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7246868014335632,
+      "errors": []
+    },
+    {
+      "id": 4005,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 12,
+      "board_found": true,
+      "foreshortening": 0.7427809238433838,
+      "errors": [
+        [
+          "h8",
+          "Q",
+          null
+        ],
+        [
+          "b6",
+          "k",
+          null
+        ],
+        [
+          "d6",
+          null,
+          "K"
+        ],
+        [
+          "f6",
+          "p",
+          null
+        ],
+        [
+          "h6",
+          null,
+          "p"
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "d4",
+          null,
+          "p"
+        ],
+        [
+          "a3",
+          "p",
+          null
+        ],
+        [
+          "c3",
+          null,
+          "p"
+        ],
+        [
+          "e3",
+          "K",
+          null
+        ],
+        [
+          "g3",
+          null,
+          "k"
+        ],
+        [
+          "a1",
+          null,
+          "Q"
+        ]
+      ]
+    },
+    {
+      "id": 4006,
+      "camera": "Apple iPhone 12",
+      "game_id": 33,
+      "wrong": 12,
+      "board_found": true,
+      "foreshortening": 0.8180338740348816,
+      "errors": [
+        [
+          "h8",
+          "Q",
+          null
+        ],
+        [
+          "h7",
+          null,
+          "p"
+        ],
+        [
+          "b6",
+          "k",
+          null
+        ],
+        [
+          "d6",
+          null,
+          "K"
+        ],
+        [
+          "f6",
+          "p",
+          null
+        ],
+        [
+          "e5",
+          "p",
+          null
+        ],
+        [
+          "d4",
+          null,
+          "p"
+        ],
+        [
+          "c3",
+          null,
+          "p"
+        ],
+        [
+          "e3",
+          "K",
+          null
+        ],
+        [
+          "g3",
+          null,
+          "k"
+        ],
+        [
+          "a2",
+          "p",
+          null
+        ],
+        [
+          "a1",
+          null,
+          "Q"
+        ]
+      ]
+    },
+    {
+      "id": 8377,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8060148358345032,
+      "errors": []
+    },
+    {
+      "id": 8378,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8241144418716431,
+      "errors": []
+    },
+    {
+      "id": 8379,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8967747092247009,
+      "errors": []
+    },
+    {
+      "id": 8380,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8231667280197144,
+      "errors": []
+    },
+    {
+      "id": 8381,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8313282132148743,
+      "errors": []
+    },
+    {
+      "id": 8382,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 5,
+      "board_found": true,
+      "foreshortening": 0.7758259773254395,
+      "errors": [
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          "N"
+        ],
+        [
+          "e1",
+          "K",
+          "B"
+        ],
+        [
+          "f1",
+          "B",
+          null
+        ],
+        [
+          "g1",
+          null,
+          "K"
+        ]
+      ]
+    },
+    {
+      "id": 8383,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8993513584136963,
+      "errors": []
+    },
+    {
+      "id": 8384,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8794023394584656,
+      "errors": []
+    },
+    {
+      "id": 8385,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 40,
+      "board_found": true,
+      "foreshortening": 0.8824840784072876,
+      "errors": [
+        [
+          "a8",
+          "r",
+          null
+        ],
+        [
+          "b8",
+          "n",
+          null
+        ],
+        [
+          "c8",
+          "b",
+          "n"
+        ],
+        [
+          "d8",
+          "q",
+          "k"
+        ],
+        [
+          "e8",
+          "k",
+          "n"
+        ],
+        [
+          "g8",
+          null,
+          "K"
+        ],
+        [
+          "h8",
+          "r",
+          "b"
+        ],
+        [
+          "a7",
+          "p",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "p",
+          null
+        ],
+        [
+          "e7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "g7",
+          "b",
+          "n"
+        ],
+        [
+          "f6",
+          "n",
+          "p"
+        ],
+        [
+          "g6",
+          "p",
+          null
+        ],
+        [
+          "d5",
+          "p",
+          null
+        ],
+        [
+          "e5",
+          null,
+          "P"
+        ],
+        [
+          "f5",
+          null,
+          "P"
+        ],
+        [
+          "c4",
+          "P",
+          null
+        ],
+        [
+          "d4",
+          "P",
+          null
+        ],
+        [
+          "e4",
+          null,
+          "N"
+        ],
+        [
+          "g4",
+          null,
+          "N"
+        ],
+        [
+          "c3",
+          "N",
+          "P"
+        ],
+        [
+          "d3",
+          null,
+          "P"
+        ],
+        [
+          "f3",
+          "N",
+          null
+        ],
+        [
+          "g3",
+          null,
+          "P"
+        ],
+        [
+          "h3",
+          null,
+          "P"
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "c2",
+          null,
+          "N"
+        ],
+        [
+          "e2",
+          "P",
+          "B"
+        ],
+        [
+          "f2",
+          "P",
+          "Q"
+        ],
+        [
+          "g2",
+          "P",
+          "B"
+        ],
+        [
+          "h2",
+          "P",
+          null
+        ],
+        [
+          "a1",
+          "R",
+          null
+        ],
+        [
+          "c1",
+          "B",
+          null
+        ],
+        [
+          "d1",
+          "Q",
+          null
+        ],
+        [
+          "e1",
+          "K",
+          null
+        ],
+        [
+          "f1",
+          "B",
+          null
+        ],
+        [
+          "h1",
+          "R",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8386,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.9006009101867676,
+      "errors": []
+    },
+    {
+      "id": 8387,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.805840790271759,
+      "errors": []
+    },
+    {
+      "id": 8388,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7643445730209351,
+      "errors": []
+    },
+    {
+      "id": 8389,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8362168669700623,
+      "errors": []
+    },
+    {
+      "id": 8390,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7409286499023438,
+      "errors": [
+        [
+          "g6",
+          "p",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8391,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7994549870491028,
+      "errors": []
+    },
+    {
+      "id": 8392,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7538170218467712,
+      "errors": [
+        [
+          "e7",
+          "p",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8393,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7685524225234985,
+      "errors": []
+    },
+    {
+      "id": 8394,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7435739636421204,
+      "errors": []
+    },
+    {
+      "id": 8395,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7822597622871399,
+      "errors": []
+    },
+    {
+      "id": 8396,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8029800057411194,
+      "errors": []
+    },
+    {
+      "id": 8397,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7879508137702942,
+      "errors": []
+    },
+    {
+      "id": 8398,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7609059810638428,
+      "errors": []
+    },
+    {
+      "id": 8399,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.775754451751709,
+      "errors": [
+        [
+          "g7",
+          "b",
+          "p"
+        ],
+        [
+          "f4",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 8400,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7484154105186462,
+      "errors": []
+    },
+    {
+      "id": 8401,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7429035305976868,
+      "errors": []
+    },
+    {
+      "id": 8402,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7362178564071655,
+      "errors": [
+        [
+          "f4",
+          "B",
+          "P"
+        ],
+        [
+          "c3",
+          "N",
+          "B"
+        ]
+      ]
+    },
+    {
+      "id": 8403,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8068133592605591,
+      "errors": [
+        [
+          "b2",
+          "P",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8404,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.746385395526886,
+      "errors": [
+        [
+          "e2",
+          "B",
+          "N"
+        ]
+      ]
+    },
+    {
+      "id": 8405,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7507084608078003,
+      "errors": []
+    },
+    {
+      "id": 8406,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7886277437210083,
+      "errors": []
+    },
+    {
+      "id": 8407,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7090804576873779,
+      "errors": []
+    },
+    {
+      "id": 8408,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7830404043197632,
+      "errors": []
+    },
+    {
+      "id": 8409,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7507813572883606,
+      "errors": [
+        [
+          "f4",
+          "B",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 8410,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 4,
+      "board_found": true,
+      "foreshortening": 0.6966458559036255,
+      "errors": [
+        [
+          "b4",
+          "Q",
+          "B"
+        ],
+        [
+          "e3",
+          "P",
+          "R"
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "e2",
+          "B",
+          "Q"
+        ]
+      ]
+    },
+    {
+      "id": 8411,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7174488306045532,
+      "errors": []
+    },
+    {
+      "id": 8412,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7442346811294556,
+      "errors": []
+    },
+    {
+      "id": 8413,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7586186528205872,
+      "errors": []
+    },
+    {
+      "id": 8414,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7838379144668579,
+      "errors": []
+    },
+    {
+      "id": 8415,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8064389228820801,
+      "errors": []
+    },
+    {
+      "id": 8416,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7679822444915771,
+      "errors": []
+    },
+    {
+      "id": 8417,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8282927870750427,
+      "errors": []
+    },
+    {
+      "id": 8418,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8296527862548828,
+      "errors": [
+        [
+          "c8",
+          "b",
+          "n"
+        ]
+      ]
+    },
+    {
+      "id": 8419,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7503841519355774,
+      "errors": []
+    },
+    {
+      "id": 8420,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8183146715164185,
+      "errors": []
+    },
+    {
+      "id": 8421,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8354228734970093,
+      "errors": []
+    },
+    {
+      "id": 8422,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8437425494194031,
+      "errors": []
+    },
+    {
+      "id": 8423,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8006114363670349,
+      "errors": []
+    },
+    {
+      "id": 8424,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8058649301528931,
+      "errors": []
+    },
+    {
+      "id": 8425,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8154923915863037,
+      "errors": []
+    },
+    {
+      "id": 8426,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8127458095550537,
+      "errors": []
+    },
+    {
+      "id": 8427,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 24,
+      "board_found": true,
+      "foreshortening": 0.8370872139930725,
+      "errors": [
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "c7",
+          "q",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "h7",
+          "p",
+          null
+        ],
+        [
+          "a6",
+          "p",
+          null
+        ],
+        [
+          "g6",
+          "p",
+          null
+        ],
+        [
+          "b5",
+          null,
+          "k"
+        ],
+        [
+          "d5",
+          "p",
+          null
+        ],
+        [
+          "e5",
+          "r",
+          null
+        ],
+        [
+          "f5",
+          "b",
+          null
+        ],
+        [
+          "h4",
+          "P",
+          null
+        ],
+        [
+          "b3",
+          "Q",
+          null
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "f3",
+          "B",
+          null
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "P",
+          null
+        ],
+        [
+          "h2",
+          null,
+          "K"
+        ],
+        [
+          "c1",
+          null,
+          "r"
+        ],
+        [
+          "d1",
+          "R",
+          null
+        ],
+        [
+          "g1",
+          "K",
+          null
+        ],
+        [
+          "h1",
+          null,
+          "r"
+        ]
+      ]
+    },
+    {
+      "id": 8428,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8857163786888123,
+      "errors": []
+    },
+    {
+      "id": 8429,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7932031154632568,
+      "errors": []
+    },
+    {
+      "id": 8430,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8072741031646729,
+      "errors": []
+    },
+    {
+      "id": 8431,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8954766392707825,
+      "errors": []
+    },
+    {
+      "id": 8432,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7973881363868713,
+      "errors": []
+    },
+    {
+      "id": 8433,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.809306263923645,
+      "errors": []
+    },
+    {
+      "id": 8434,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8149469494819641,
+      "errors": []
+    },
+    {
+      "id": 8435,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7506313323974609,
+      "errors": []
+    },
+    {
+      "id": 8436,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8023079633712769,
+      "errors": []
+    },
+    {
+      "id": 8437,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8174088001251221,
+      "errors": []
+    },
+    {
+      "id": 8438,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7850098609924316,
+      "errors": []
+    },
+    {
+      "id": 8439,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.838798463344574,
+      "errors": []
+    },
+    {
+      "id": 8440,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7862808704376221,
+      "errors": []
+    },
+    {
+      "id": 8441,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 17,
+      "board_found": false,
+      "foreshortening": 0.8944427967071533,
+      "errors": [
+        [
+          "g8",
+          "k",
+          null
+        ],
+        [
+          "b7",
+          "p",
+          null
+        ],
+        [
+          "f7",
+          "p",
+          null
+        ],
+        [
+          "d6",
+          "R",
+          null
+        ],
+        [
+          "g6",
+          "p",
+          null
+        ],
+        [
+          "a5",
+          "p",
+          null
+        ],
+        [
+          "c5",
+          "q",
+          null
+        ],
+        [
+          "h5",
+          "p",
+          null
+        ],
+        [
+          "c4",
+          "r",
+          null
+        ],
+        [
+          "h4",
+          "P",
+          null
+        ],
+        [
+          "d3",
+          "Q",
+          null
+        ],
+        [
+          "e3",
+          "P",
+          null
+        ],
+        [
+          "g3",
+          "P",
+          null
+        ],
+        [
+          "a2",
+          "P",
+          null
+        ],
+        [
+          "b2",
+          "P",
+          null
+        ],
+        [
+          "f2",
+          "P",
+          null
+        ],
+        [
+          "g2",
+          "K",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8442,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.8820174932479858,
+      "errors": [
+        [
+          "d6",
+          "R",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 8443,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.866215705871582,
+      "errors": [
+        [
+          "c4",
+          "r",
+          "p"
+        ]
+      ]
+    },
+    {
+      "id": 8444,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8867641687393188,
+      "errors": []
+    },
+    {
+      "id": 8445,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7949185371398926,
+      "errors": []
+    },
+    {
+      "id": 8446,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8069810271263123,
+      "errors": []
+    },
+    {
+      "id": 8447,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.803017795085907,
+      "errors": []
+    },
+    {
+      "id": 8448,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7436208724975586,
+      "errors": []
+    },
+    {
+      "id": 8449,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7805822491645813,
+      "errors": []
+    },
+    {
+      "id": 8450,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7573673129081726,
+      "errors": []
+    },
+    {
+      "id": 8451,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7198635339736938,
+      "errors": []
+    },
+    {
+      "id": 8452,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7845427989959717,
+      "errors": []
+    },
+    {
+      "id": 8453,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7226722240447998,
+      "errors": []
+    },
+    {
+      "id": 8454,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7972238659858704,
+      "errors": []
+    },
+    {
+      "id": 8455,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 1,
+      "board_found": true,
+      "foreshortening": 0.7071115970611572,
+      "errors": [
+        [
+          "g6",
+          "p",
+          null
+        ]
+      ]
+    },
+    {
+      "id": 8456,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7615131735801697,
+      "errors": []
+    },
+    {
+      "id": 8457,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7139644026756287,
+      "errors": []
+    },
+    {
+      "id": 8458,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7101784348487854,
+      "errors": []
+    },
+    {
+      "id": 8459,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7153810262680054,
+      "errors": []
+    },
+    {
+      "id": 8460,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8007209300994873,
+      "errors": []
+    },
+    {
+      "id": 8461,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7341721653938293,
+      "errors": []
+    },
+    {
+      "id": 8462,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7167864441871643,
+      "errors": []
+    },
+    {
+      "id": 8463,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7414688467979431,
+      "errors": []
+    },
+    {
+      "id": 8464,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7013558149337769,
+      "errors": []
+    },
+    {
+      "id": 8465,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.751997172832489,
+      "errors": []
+    },
+    {
+      "id": 8466,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8162879347801208,
+      "errors": []
+    },
+    {
+      "id": 8467,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 2,
+      "board_found": true,
+      "foreshortening": 0.7938073873519897,
+      "errors": [
+        [
+          "c6",
+          null,
+          "p"
+        ],
+        [
+          "h5",
+          "p",
+          "P"
+        ]
+      ]
+    },
+    {
+      "id": 8468,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.787078857421875,
+      "errors": []
+    },
+    {
+      "id": 8469,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7347825169563293,
+      "errors": []
+    },
+    {
+      "id": 8470,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7399826645851135,
+      "errors": []
+    },
+    {
+      "id": 8471,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7347961664199829,
+      "errors": []
+    },
+    {
+      "id": 8472,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7748640775680542,
+      "errors": []
+    },
+    {
+      "id": 8473,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8260608911514282,
+      "errors": []
+    },
+    {
+      "id": 8474,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8222315907478333,
+      "errors": []
+    },
+    {
+      "id": 8475,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.7305158972740173,
+      "errors": []
+    },
+    {
+      "id": 8476,
+      "camera": "Samsung Galaxy S8",
+      "game_id": 76,
+      "wrong": 0,
+      "board_found": true,
+      "foreshortening": 0.8280815482139587,
+      "errors": []
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "P",
+      "N",
+      "B",
+      "R",
+      "Q",
+      "K",
+      "p",
+      "n",
+      "b",
+      "r",
+      "q",
+      "k"
+    ],
+    "matrix": [
+      [
+        1505,
+        4,
+        3,
+        2,
+        3,
+        1,
+        2,
+        1,
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        10,
+        242,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        273,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        1,
+        398,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        2,
+        141,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        285,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1590,
+        5,
+        5,
+        2,
+        1,
+        2
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        4,
+        249,
+        3,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        7,
+        4,
+        261,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        4,
+        397,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        141,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        1,
+        0,
+        284
+      ]
+    ]
+  }
+}

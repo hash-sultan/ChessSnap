@@ -284,8 +284,30 @@ def _refit_window(H, flat, x0, y0, tol=0.2):
     return H
 
 
-def detect_corners(img, return_debug=False):
-    """img: HxWx3 (RGB or BGR) or HxW uint8. Returns 4x2 float32 corners (TL, TR, BR, BL in the image) or None."""
+SEEDS = (0, 1, 2)   # line-family clustering restarts; the detection with the clearest checker pattern wins
+
+
+def detect_corners(img, return_debug=False, seeds=SEEDS):
+    """img: HxWx3 (RGB or BGR) or HxW uint8. Returns 4x2 float32 corners (TL, TR, BR, BL in the image) or None.
+
+    Splitting the line segments into the two board directions (k-means) can land differently from run to run when
+    the photo has other strong lines (table edges, floor tiles), so it is run with a few fixed seeds and the result
+    with the strongest checker pattern is kept. Fixed seeds also make the output repeatable.
+    """
+    best = (None, {"checker": -1e9})
+    for sd in seeds:
+        c, dbg = _detect_once(img, sd)
+        if c is not None and dbg.get("checker", -1e9) > best[1]["checker"]:
+            best = (c, dbg)
+        elif best[0] is None and dbg and not best[1].get("lines"):
+            best = (None, dbg)
+    return best if return_debug else best[0]
+
+
+def _detect_once(img, seed):
+    """One detection attempt with OpenCV's global RNG (used by cv2.kmeans) seeded. Returns (corners or None, debug)."""
+    cv2.setRNGSeed(seed)
+    return_debug = True
     gray = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
     s = WORK / max(gray.shape)
     small = cv2.resize(gray, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) if s < 1 else gray.copy()
