@@ -14,8 +14,8 @@ pytest tests/
 python app/app.py
 ```
 Stockfish: set `STOCKFISH_PATH`, place the binary at `engines/stockfish.exe`, or on Linux `apt install stockfish`.
-Models: copy `occupancy_resnet18_jit.pt` and `piece_resnet18_jit.pt` (or the `_up` pair from notebook 04) into
-`checkpoints/`. The app picks `_up`, then `_jit`, then the clean pair.
+Models: copy `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt` (notebook 04; the best pair) into `checkpoints/`.
+The app picks each model separately: `_up`, then `_jit`, then the clean one.
 
 ## Board detection (no corner tapping)
 `chesssnap/detect.py` finds the board on its own: Canny + Hough line segments → two line families → RANSAC fit of a
@@ -63,20 +63,26 @@ fine-tuned on those 64 labelled squares (8 slightly jittered warps, colour/affin
 statistics, class-balanced loss) for 40 steps, about a minute on a CPU. In the app: "Using your own chess set?"
 section. Not yet measured on real photos of other sets.
 
-## Results (ChessReD2K test split, 306 photos, `_jit` ResNet-18 models)
+## Results (ChessReD2K test split, 306 photos, ResNet-18)
 | Setup | Boards with 0 mistakes | ≤1 mistake | Squares wrong |
 |---|---|---|---|
 | Published end-to-end baseline (Masouris & van Gemert, 2024) | 15.26% | — | — |
-| Ground-truth corners, per-square top guess | 76.8% | 92.8% | 0.59% |
-| Ground-truth corners, legal-board decoding | 81.7% | 94.4% | 0.42% |
-| Ground-truth corners, legal decoding, upright occupancy net (`_up`) + `_jit` piece net | 83.0% | 94.1% | 0.41% |
-| Automatic corners + rotation, legal decoding (board found in 98.7%) | 78.4% | 88.2% | 2.4% |
+| `_jit` models, ground-truth corners, per-square top guess | 76.8% | 92.8% | 0.59% |
+| `_jit` models, ground-truth corners, legal-board decoding | 81.7% | 94.4% | 0.42% |
+| `_jit` models, automatic corners + rotation, legal decoding | 78.4% | 88.2% | 2.4% |
+| **`_up` models, ground-truth corners, per-square top guess** | 89.5% | 97.4% | 0.28% |
+| **`_up` models, ground-truth corners, legal-board decoding** | **92.8%** | 97.7% | 0.19% |
+| **`_up` models, automatic corners + rotation, legal decoding** | **87.6%** | 91.5% | 2.3% |
 
-Legal decoding fixed 22 photos and made 1 worse. The automatic row uses the seeded detector (best of 3 fixed seeds, so
-results repeat); 4 boards were not found and the rest of the gap to the ground-truth rows comes from grids shifted by a
-square or the wrong rotation, which the app lets you fix by tapping a corner or picking the rotation. It takes about 5.5 s
-per photo on a 4-core CPU. Files: `results/new/eval_test_resnet18_jit_*.json`.
-Own photos (10 AI-generated images of other sets, tapped corners): 0% boards, 43% squares wrong
+The `_up` models are trained on upright crops (notebook 04): validation accuracy 99.99% occupancy, 99.15% piece (the
+`_jit` piece model had 96.9%). Per camera with ground-truth corners and legal decoding: Huawei 91.3%, iPhone 91.3%, S8 96%.
+The upright piece model gives nearly all of the gain; the upright occupancy model alone moved 81.7% to 83.0%.
+
+The automatic rows use the seeded detector (best of 3 fixed seeds, so results repeat). It finds the board in 98.7% of
+photos (4 of 306 missed); the rest of the gap to the ground-truth rows comes from grids shifted by a square or the wrong
+rotation, which the app lets you fix by tapping a corner or picking the rotation. It takes about 5 s per photo on a
+4-core CPU; with tapped corners about 0.25 s. Files: `results/new/eval_test_resnet18_*.json`.
+Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models): 0% boards, 43% squares wrong
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
 
 ## Retraining on upright crops (Colab)
@@ -89,6 +95,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] ChessReD2K loader and crop datasets; Colab training of occupancy and piece classifiers
 - [x] Automatic board detection, upright crops, legal-board decoding, castling rights, rotation by square colour
 - [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
-- [ ] Upright retrain (notebook 04) and its evaluation
+- [x] Upright retrain (notebook 04) and its evaluation
 - [ ] Real photos of 2-3 other chess sets, with and without calibration
 - [ ] HF Space deployment, report
