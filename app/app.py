@@ -208,7 +208,7 @@ def on_uncalibrate():
 
 
 CSS = """
-#photo img { cursor: crosshair; }
+#photo img { cursor: crosshair; max-height: 65vh; object-fit: contain; }
 #result-board svg { max-width: 440px; width: 100%; height: auto; }
 """
 
@@ -216,17 +216,17 @@ with gr.Blocks(title="ChessSnap") as demo:
     photo_state, pts, grid, rot = gr.State(None), gr.State([]), gr.State(None), gr.State(None)
 
     gr.Markdown("# ChessSnap\nTake or upload a photo of a chessboard to get the best move.")
-    photo = gr.Image(label="Photo", type="numpy", sources=["upload", "webcam"], elem_id="photo", height=520)
+    photo = gr.Image(label="Photo", type="numpy", sources=["upload", "webcam"], elem_id="photo")
     status = gr.Markdown()
     with gr.Row():
         go = gr.Button("Grid looks right: find best move", variant="primary", visible=False, scale=3)
         start_over = gr.Button("Tap corners myself", visible=False, scale=1)
     with gr.Column(visible=False) as result:
         warning = gr.Markdown()      # set per recognition; kept when only the side to move changes
+        headline = gr.Markdown()     # the answer first, so a phone shows it without scrolling
         with gr.Row():
             board_svg = gr.HTML(elem_id="result-board")
             with gr.Column():
-                headline = gr.Markdown()
                 turn = gr.Radio(list(TURNS), value="White to move", show_label=False)
                 turn_board = gr.Button("Board read from the wrong side? Turn it")
                 links = gr.Markdown()
