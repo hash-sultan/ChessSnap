@@ -1,0 +1,95 @@
+"""App helpers with no Gradio dependency (so they can be unit-tested): corner taps, the grid overlay, and the
+plain-language text the app shows.
+
+Corner flow: a photo is uploaded -> the board is detected -> the grid is drawn on the photo -> the user either
+confirms it with one button or taps to fix it. With 4 corners set, a tap near a corner moves that corner and a tap
+elsewhere starts over; with fewer, each tap adds a corner.
+"""
+import cv2
+import numpy as np
+
+from . import board as B
+
+MAX_SIDE = 1600        # photos are shrunk to this longest side on upload (phone photos are 4000+ px)
+UNSURE_CHECKER = 20.0  # detections with a weaker light/dark pattern than this are shown as "not sure"
+                       # (ChessReD boards score >= 23, see chesssnap.detect)
+
+FOUND = ("**Board found.** Check the green grid: if it lines up with the squares, press **Find best move**. "
+         "If a corner is off, tap where it should be.")
+UNSURE = ("**I think this is the board, but I'm not sure.** Check the green grid carefully. If it is off, tap where "
+          "each wrong corner should be, or press **Tap corners myself**.")
+MISSED = "**Couldn't find the board.** Tap its 4 outer corners on the photo (in any order)."
+TAPPING = "Corner {n} of 4 set. Tap the next corner."
+READY = "All 4 corners set. If the green grid lines up with the squares, press **Find best move**."
+MOVED = "Corner moved. If the green grid lines up now, press **Find best move**."
+RESTART = "Started over. Tap the board's 4 outer corners (in any order)."
+
+
+def shrink(img, max_side=MAX_SIDE):
+    """Downscale so the longest side is at most max_side (detection works at 900 px, crops at 64 px a square)."""
+    s = max_side / max(img.shape[:2])
+    return cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) if s < 1 else img
+
+
+def square_size(pts):
+    c = B.order_corners(pts)
+    return float(np.mean([np.linalg.norm(c[(i + 1) % 4] - c[i]) for i in range(4)]) / 8)
+
+
+def tap(pts, xy):
+    """Apply one tap to the corner list. Returns (new corners, status message)."""
+    pts = [list(map(float, p)) for p in pts]
+    xy = [float(xy[0]), float(xy[1])]
+    if len(pts) == 4:
+        d = np.linalg.norm(np.asarray(pts) - xy, axis=1)
+        if d.min() < 1.5 * square_size(pts):
+            pts[int(d.argmin())] = xy
+            return pts, MOVED
+        return [xy], TAPPING.format(n=1)
+    pts.append(xy)
+    return pts, READY if len(pts) == 4 else TAPPING.format(n=len(pts))
+
+
+def detection_message(found, checker):
+    if not found:
+        return MISSED
+    return UNSURE if checker < UNSURE_CHECKER else FOUND
+
+
+def overlay(img, pts):
+    """Photo with the corner dots and, once all 4 are set, the 8x8 grid."""
+    out = img.copy()
+    s = max(out.shape[:2]) / 900
+    if len(pts) == 4:
+        out = B.draw_grid(out, B.order_corners(pts))
+    for p in pts:
+        cv2.circle(out, (int(p[0]), int(p[1])), max(4, int(9 * s)), (255, 255, 255), -1)
+        cv2.circle(out, (int(p[0]), int(p[1])), max(3, int(6 * s)), (230, 40, 40), -1)
+    return out
+
+
+def corners_for(pts, k):
+    """Corners in any order -> [a8, h8, h1, a1] for board rotation k (quarter-turns)."""
+    return np.roll(B.order_corners(pts), -(k % 4), axis=0)
+
+
+def side_name(turn):
+    return "White" if turn == "w" else "Black"
+
+
+def score_words(score_text):
+    """Engine score from White's view ('+0.84', '-3.10', 'mate in 2', 'mate in -3') -> short plain sentence."""
+    if score_text.startswith("mate in"):
+        n = int(score_text.split()[-1])
+        return f"{'White' if n > 0 else 'Black'} can force mate in {abs(n)}."
+    v = float(score_text)
+    if abs(v) < 0.5:
+        return f"The position is about equal ({v:+.1f})."
+    side = "White" if v > 0 else "Black"
+    return f"{side} is {'winning' if abs(v) >= 3 else 'better'} ({v:+.1f})."
+
+
+def lichess_links(fen):
+    f = fen.replace(" ", "_")
+    return (f"[Analyse on Lichess](https://lichess.org/analysis/{f}) · "
+            f"[Fix pieces in the Lichess board editor](https://lichess.org/editor/{f})")

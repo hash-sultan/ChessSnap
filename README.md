@@ -17,12 +17,25 @@ Stockfish: set `STOCKFISH_PATH`, place the binary at `engines/stockfish.exe`, or
 Models: copy `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt` (notebook 04; the best pair) into `checkpoints/`.
 The app picks each model separately: `_up`, then `_jit`, then the clean one.
 
+## Using the app
+1. Upload or take a photo. The board is found automatically and the green grid is drawn on the photo.
+2. If the grid lines up, press **Grid looks right: find best move**. If a corner is off, tap where it should be (a tap
+   near a corner moves just that corner); **Tap corners myself** starts over with 4 taps. When no board is found, or
+   the light/dark pattern is weak (`ui.UNSURE_CHECKER`), the app says so and asks you to check or tap instead of
+   silently using a doubtful grid.
+3. The result shows the board with the best-move arrow and the move in words. Switch **White/Black to move** under it.
+   If the board was read from the wrong side, **Turn it** tries the opposite side first, then the quarter turns.
+   To fix a misread piece, use the Lichess board-editor link.
+
+Chess-rule decoding is always on. FEN, the squares the models were unsure of, the rule corrections, the rectified board
+and the castling switch are under **Details**; adapting to a new chess set is in its own section at the bottom. The
+Gradio-free parts of the flow (taps, overlay, messages) are in `chesssnap/ui.py`, tested in `tests/test_ui.py`.
+
 ## Board detection (no corner tapping)
 `chesssnap/detect.py` finds the board on its own: Canny + Hough line segments → two line families → RANSAC fit of a
 square lattice (scored on the best 9x9 block of grid intersections, so checkered floors don't win) → the 8x8 window
 with the strongest light/dark checker pattern → refit on that window's own intersections. No training, so it is not
-tied to one board style. The app and the labelling tool run it on every photo; if a corner is off, tap near it to move
-just that corner. If nothing board-like is found, the app asks for the 4 taps as before.
+tied to one board style. The app and the labelling tool run it on every photo (see *Using the app* below).
 
 ```
 python tools/eval_detect.py                      # ChessReD test images under data/chessred
