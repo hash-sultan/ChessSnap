@@ -136,3 +136,14 @@ def castling_rights(grid):
         s += "k" if grid[0][7] == "r" else ""
         s += "q" if grid[0][0] == "r" else ""
     return s or "-"
+
+
+def side_to_move(grid, turn):
+    """A photo does not show whose move it is. If the side to move cannot be `turn` because the other king is already
+    in check, return the other side; otherwise `turn`."""
+    from .engine import grid_to_fen
+    other = "b" if turn == "w" else "w"
+    if chess.Board(grid_to_fen(grid, turn)).was_into_check() and \
+            not chess.Board(grid_to_fen(grid, other)).was_into_check():
+        return other
+    return turn

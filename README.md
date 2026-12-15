@@ -85,6 +85,10 @@ rotation, which the app lets you fix by tapping a corner or picking the rotation
 Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models): 0% boards, 43% squares wrong
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
 
+## Side to move
+A photo does not show whose move it is, so the app asks. If the other king is already in check, only that side can be
+to move, and the app switches to it and says so (`decode.side_to_move`).
+
 ## Retraining on upright crops (Colab)
 Open `notebooks/04_upright_retrain_colab.ipynb` in Colab, choose a T4 GPU runtime and Run all. It clones this repo's
 branch, downloads ChessReD2K, builds upright crops and saves `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt`

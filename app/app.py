@@ -181,6 +181,15 @@ def render(grid, turn, castle=True):
         return svg, fen, f"*{e}*", link
 
 
+def side_to_move(grid, turn):
+    """Returns (turn, note): the other side when the user's pick is impossible (chesssnap.decode.side_to_move)."""
+    new = decode.side_to_move(grid, turn)
+    if new == turn:
+        return turn, ""
+    side = "White" if new == "w" else "Black"
+    return new, f"{side} is in check, so it must be {side}'s move: switched the side to move."
+
+
 def analyse(img, pts, rot, turn, legal=True, castle=True):
     if img is None or len(pts) != 4:
         raise gr.Error("Upload a photo and tap exactly 4 corners first.")
@@ -192,12 +201,15 @@ def analyse(img, pts, rot, turn, legal=True, castle=True):
     else:
         res = rec.predict(img, board_corners(pts, rot), legal=legal, turn=turn)
     heat, shaky = confidence_map(res)
+    turn, turn_note = side_to_move(res["grid"], turn)
     svg, fen, move, link = render(res["grid"], turn, castle)
     note = f"Rotation used: {rot}. Low-confidence squares: {shaky}"
+    if turn_note:
+        note += f"\n\n{turn_note}"
     if res["changed"]:
         fixes = ", ".join(f"{SQUARES[i]} {PIECE_NAMES[b or '']} -> {PIECE_NAMES[a or '']}" for i, b, a in res["changed"])
         note += f"\n\nChess rules corrected: {fixes}"
-    return res["grid"], heat, note, svg, fen, move, link, rot
+    return res["grid"], heat, note, svg, fen, move, link, rot, turn
 
 
 def fix_square(grid, square, piece_label, turn, castle=True):
@@ -289,7 +301,7 @@ with gr.Blocks(title="ChessSnap") as demo:
     rot.change(on_rotate, [photo, pts, rot], preview)
     if EXAMPLES:
         ex.change(load_example, ex, [photo, pts, preview, rot])
-    go.click(analyse, [photo, pts, rot, turn, legal, castle], [grid, heat, shaky, svg, fen, move, link, rot])
+    go.click(analyse, [photo, pts, rot, turn, legal, castle], [grid, heat, shaky, svg, fen, move, link, rot, turn])
     fixb.click(fix_square, [grid, sq, pc, turn, castle], [grid, svg, fen, move, link])
     turn.change(change_turn, [grid, turn, castle], [svg, fen, move, link])
     castle.change(change_turn, [grid, turn, castle], [svg, fen, move, link])

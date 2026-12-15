@@ -81,3 +81,13 @@ def test_light_square_parity_on_bundled_photos():
         img = cv2.cvtColor(cv2.imread(str(ex / e["file"])), cv2.COLOR_BGR2RGB)
         c = np.array(e["corners"], np.float32)
         assert light_square_parity(img, c) > 12 and light_square_parity(img, np.roll(c, -1, axis=0)) < -12
+
+
+def test_side_to_move_follows_check():
+    from chesssnap.decode import side_to_move
+    g = [[None] * 8 for _ in range(8)]
+    g[0][4] = "k"; g[7][4] = "K"; g[2][4] = "R"       # white rook on e6 gives check to the black king on e8
+    assert side_to_move(g, "w") == "b"
+    assert side_to_move(g, "b") == "b"
+    g[2][4] = None                                      # no check: keep the user's choice
+    assert side_to_move(g, "w") == "w"
