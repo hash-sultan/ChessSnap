@@ -30,3 +30,10 @@ def test_crops_count_and_shape():
     w = np.zeros((board.SIZE, board.SIZE, 3), np.uint8)
     crops = board.all_square_crops(w)
     assert len(crops) == 64 and all(c.shape == (2 * board.SQUARE, board.SQUARE, 3) for c in crops)
+
+
+def test_best_move_refuses_positions_without_moves():
+    import pytest
+    mated = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"      # fool's mate, White to move
+    with pytest.raises(ValueError):
+        engine.best_move(mated)

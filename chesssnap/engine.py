@@ -48,8 +48,12 @@ def best_move(fen, think_time=0.5):
     if path is None:
         raise FileNotFoundError("Stockfish not found. Set STOCKFISH_PATH or put it in ./engines/")
     board = chess.Board(fen)
+    if board.is_game_over():
+        raise ValueError("no legal moves: " + ("checkmate" if board.is_checkmate() else "game over"))
     with chess.engine.SimpleEngine.popen_uci(path) as eng:
         info = eng.analyse(board, chess.engine.Limit(time=think_time))
+    if not info.get("pv"):
+        raise ValueError("the engine returned no move")
     move = info["pv"][0]
     score = info["score"].white()
     text = f"mate in {score.mate()}" if score.is_mate() else f"{score.score() / 100:+.2f}"
