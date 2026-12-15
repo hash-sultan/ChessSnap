@@ -291,6 +291,8 @@ def _refit_window(H, flat, x0, y0, tol=0.2):
 
 
 SEEDS = (0, 1, 2)   # line-family clustering restarts; the detection with the clearest checker pattern wins
+STRONG_CHECKER = 50.0  # a first attempt this clear is kept without the other restarts (boards score 60-106,
+                       # no-board photos <= 3); restarts only pay off on unclear photos, and each costs 1-3 s
 
 
 def detect_corners(img, return_debug=False, seeds=SEEDS):
@@ -298,7 +300,8 @@ def detect_corners(img, return_debug=False, seeds=SEEDS):
 
     Splitting the line segments into the two board directions (k-means) can land differently from run to run when
     the photo has other strong lines (table edges, floor tiles), so it is run with a few fixed seeds and the result
-    with the strongest checker pattern is kept. Fixed seeds also make the output repeatable.
+    with the strongest checker pattern is kept. Fixed seeds also make the output repeatable. When an attempt already
+    finds a very clear board (STRONG_CHECKER), the remaining restarts are skipped.
     """
     best = (None, {"checker": -1e9})
     for sd in seeds:
@@ -307,6 +310,8 @@ def detect_corners(img, return_debug=False, seeds=SEEDS):
             best = (c, dbg)
         elif best[0] is None and dbg and not best[1].get("lines"):
             best = (None, dbg)
+        if best[0] is not None and best[1]["checker"] >= STRONG_CHECKER:
+            break
     return best if return_debug else best[0]
 
 

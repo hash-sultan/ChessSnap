@@ -44,6 +44,13 @@ python tools/eval_detect.py --own data/own_photos --debug-dir data/own_photos/_d
 ```
 On 56 ChessReD test photos: 96% within half a square on every corner (median 0.10 squares), about 1.3 s per photo on CPU.
 
+Each grid cell's brightness is read from its 4 corners, not its centre: tall dark pieces on light squares (Black's back
+rank) used to hide a rank's light/dark pattern, and the grid then slid one rank onto the printed A-H border. On a
+walnut-board photo that fix took the worst corner from 1.19 to 0.11 squares; the bundled ChessReD photos are unchanged
+(0.07-0.16). The detector tries up to 3 fixed seeds but stops after the first when the board is clear
+(`detect.STRONG_CHECKER`): about 2 s per photo instead of 6 on the bundled examples, same corners. The test-split
+numbers below predate both changes; re-run `tools/eval_detect.py` on ChessReD to refresh them.
+
 ## Upright crops (retrain needed)
 ChessReD photos are taken from all four sides of the board, but crops used to always extend towards rank 8. In ~75% of
 the training crops the pieces therefore lay sideways or upside-down, and the extra strip above the square showed the
@@ -93,7 +100,7 @@ The upright piece model gives nearly all of the gain; the upright occupancy mode
 
 The automatic rows use the seeded detector (best of 3 fixed seeds, so results repeat). It finds the board in 98.7% of
 photos (4 of 306 missed); the rest of the gap to the ground-truth rows comes from grids shifted by a square or the wrong
-rotation, which the app lets you fix by tapping a corner or picking the rotation. It takes about 5 s per photo on a
+rotation, which the app lets you fix by tapping a corner or with *Turn it*. It takes about 5 s per photo on a
 4-core CPU; with tapped corners about 0.25 s. Files: `results/new/eval_test_resnet18_*.json`.
 Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models): 0% boards, 43% squares wrong
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
