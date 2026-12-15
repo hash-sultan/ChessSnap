@@ -111,9 +111,14 @@ def render(grid, turn, castle):
         return (chess.svg.board(bd, size=440), "### This position can't happen in a game\n"
                 f"({', '.join(problems)}). Some pieces were probably misread: fix them in the Lichess board editor "
                 "below, or retake the photo.", fen, links)
+    side = ui.side_name(turn)
+    if bd.is_checkmate():
+        return chess.svg.board(bd, size=440), f"### Checkmate: {side} has no moves", fen, links
+    if bd.is_game_over():
+        return chess.svg.board(bd, size=440), f"### No legal moves for {side} (stalemate or a draw)", fen, links
     try:
         uci, san, score = engine.best_move(fen)
-    except FileNotFoundError as e:
+    except (FileNotFoundError, ValueError) as e:
         return chess.svg.board(bd, size=440), f"*{e}*", fen, links
     mv = chess.Move.from_uci(uci)
     svg = chess.svg.board(bd, size=440, arrows=[chess.svg.Arrow(mv.from_square, mv.to_square, color="#2a9d3f")])
@@ -146,11 +151,12 @@ def _result(res, rot, turn, castle):
     if new_turn != turn:
         headline += f"\n\n*{ui.side_name(new_turn)} is in check, so it must be {ui.side_name(new_turn)}'s move.*"
     heat, shaky = confidence_map(res)
+    warning = ui.reliability_warning(ui.label_confidence(res["occ_prob"], res["piece_prob"], res["grid"]))
     notes = [f"Low-confidence squares (red in the picture): {shaky}."]
     if res["changed"]:
         notes.append("Corrected by the rules of chess: " + ", ".join(
             f"{SQUARES[i]} {PIECE_NAMES[b]} → {PIECE_NAMES[a]}" for i, b, a in res["changed"]))
-    return (res["grid"], rot, svg, headline, links, gr.update(value=TURN_LABEL[new_turn]), fen, heat,
+    return (res["grid"], rot, warning, svg, headline, links, gr.update(value=TURN_LABEL[new_turn]), fen, heat,
             "\n\n".join(notes), gr.update(visible=True))
 
 
@@ -216,6 +222,7 @@ with gr.Blocks(title="ChessSnap") as demo:
         go = gr.Button("Grid looks right: find best move", variant="primary", visible=False, scale=3)
         start_over = gr.Button("Tap corners myself", visible=False, scale=1)
     with gr.Column(visible=False) as result:
+        warning = gr.Markdown()      # set per recognition; kept when only the side to move changes
         with gr.Row():
             board_svg = gr.HTML(elem_id="result-board")
             with gr.Column():
@@ -241,7 +248,7 @@ with gr.Blocks(title="ChessSnap") as demo:
         calmsg = gr.Markdown()
 
     corner_outs = [photo, pts, status, go, start_over, grid, result]
-    result_outs = [grid, rot, board_svg, headline, links, turn, fen, heat, notes, result]
+    result_outs = [grid, rot, warning, board_svg, headline, links, turn, fen, heat, notes, result]
 
     # .input fires on upload, webcam capture and clear (not when the app itself redraws the photo)
     photo.input(on_upload, photo, [photo_state, *corner_outs])

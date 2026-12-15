@@ -12,7 +12,7 @@ from . import board as B
 
 MAX_SIDE = 1600        # photos are shrunk to this longest side on upload (phone photos are 4000+ px)
 UNSURE_CHECKER = 20.0  # detections with a weaker light/dark pattern than this are shown as "not sure"
-                       # (ChessReD boards score >= 23, see chesssnap.detect)
+                       # (real boards score 60+, no-board photos <= 3; see chesssnap.detect)
 
 FOUND = ("**Board found.** Check the green grid: if it lines up with the squares, press **Find best move**. "
          "If a corner is off, tap where it should be.")
@@ -93,3 +93,31 @@ def lichess_links(fen):
     f = fen.replace(" ", "_")
     return (f"[Analyse on Lichess](https://lichess.org/analysis/{f}) · "
             f"[Fix pieces in the Lichess board editor](https://lichess.org/editor/{f})")
+
+
+FORCED_PROB = 0.05     # a square whose final label had less than this probability was forced, not read
+MAX_FORCED = 2         # more forced squares than this -> warn that the board could not be read reliably
+
+UNRELIABLE = ("### Couldn't read this board reliably\n"
+              "The models were unsure about {n} squares and the chess rules had to force them, so the position "
+              "and move below are probably wrong. This usually means the chess set looks different from the one the "
+              "models were trained on (black-and-cream plastic pieces): try **Using a different chess set?** below, "
+              "or fix the pieces in the Lichess board editor.\n\n")
+
+
+def label_confidence(occ_prob, piece_prob, grid):
+    """Probability the models gave each square's final label (8x8): P(occupied) * P(piece) or P(empty)."""
+    occ = np.asarray(occ_prob, np.float64)
+    piece = np.asarray(piece_prob, np.float64)
+    filled = np.array([[s is not None for s in row] for row in grid])
+    return np.where(filled, occ * piece, 1 - occ)
+
+
+def forced_squares(conf):
+    """Squares (row, col) whose final label the models themselves found very unlikely."""
+    return [tuple(rc) for rc in np.argwhere(np.asarray(conf) < FORCED_PROB)]
+
+
+def reliability_warning(conf):
+    n = len(forced_squares(conf))
+    return UNRELIABLE.format(n=n) if n > MAX_FORCED else ""

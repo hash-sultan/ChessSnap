@@ -203,14 +203,20 @@ def _ransac_lattices(pts, shape, iters=2000, tol=0.1, keep=4, rng=None):
 
 
 def _cell_values(gray, H, x0, y0, nx, ny, px=16):
-    """Mean intensity of each lattice cell in [x0, x0+nx) x [y0, y0+ny) (lattice coords), via one warp."""
+    """Brightness of each lattice cell in [x0, x0+nx) x [y0, y0+ny) (lattice coords), via one warp.
+
+    A cell's value is the median of its 4 corner patches, not of its centre: pieces stand in the middle of a square,
+    and a row of tall dark pieces on light squares (e.g. Black's back rank) would otherwise read as having no
+    light/dark pattern, so the window could slide one rank onto the board's printed border.
+    """
     S = np.array([[px, 0, -x0 * px], [0, px, -y0 * px], [0, 0, 1]], np.float64) @ H
     wimg = cv2.warpPerspective(gray, S, (nx * px, ny * px), flags=cv2.INTER_LINEAR)
     mask = cv2.warpPerspective(np.full_like(gray, 255), S, (nx * px, ny * px), flags=cv2.INTER_NEAREST)
-    m = 3  # skip cell borders (grid lines)
-    cells = wimg.reshape(ny, px, nx, px)[:, m:px - m, :, m:px - m].astype(np.float32)
+    m, k = 2, 4  # skip cell borders (grid lines); corner patch size
+    c = wimg.reshape(ny, px, nx, px).transpose(0, 2, 1, 3).astype(np.float32)[:, :, m:px - m, m:px - m]
+    patches = np.concatenate([c[:, :, :k, :k], c[:, :, :k, -k:], c[:, :, -k:, :k], c[:, :, -k:, -k:]], axis=2)
+    vals = np.median(patches.reshape(ny, nx, -1), axis=2)
     inside = (mask.reshape(ny, px, nx, px)[:, m:px - m, :, m:px - m] > 0).mean(axis=(1, 3))
-    vals = np.median(cells.transpose(0, 2, 1, 3).reshape(ny, nx, -1), axis=2)
     return vals, inside
 
 
@@ -348,9 +354,11 @@ def _detect_once(img, seed):
     from .board import order_corners
     corners = order_corners(corners)
     dbg = {"lines": (len(fa), len(fb)), "inliers": n_inl, "checker": float(score)}
-    # Reject when there is no clear checker pattern or too few grid intersections. On ChessReD boards score >= 23
-    # with >= 49 of 81 grid points; photos with the board removed (checkered carpet, tables) and noise score <= 3
-    # with <= 39 points. The margins are wide on purpose: a rejected photo just falls back to tapping corners.
+    # Reject when there is no clear checker pattern or too few grid intersections. With centre sampling, ChessReD
+    # boards scored >= 23 with >= 49 of 81 grid points, and photos with the board removed (checkered carpet, tables)
+    # and noise <= 3 with <= 39 points. Corner sampling raised board scores (bundled examples 52-75 -> 80-106, a
+    # walnut board 66) while no-board photos stay <= 1. The margins are wide on purpose: a rejected photo just falls
+    # back to tapping corners.
     ok = score > MIN_CHECKER and n_inl >= MIN_POINTS
     if return_debug:
         return (corners if ok else None), dbg

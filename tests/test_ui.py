@@ -60,3 +60,17 @@ def test_score_words():
 def test_lichess_links_have_no_spaces():
     links = ui.lichess_links("8/8/8/8/8/8/8/K6k w - - 0 1")
     assert " w " not in links and "lichess.org/editor/" in links
+
+
+def test_reliability_warning_only_when_many_squares_are_forced():
+    grid = [[None] * 8 for _ in range(8)]
+    grid[0][0] = "k"
+    occ = np.zeros((8, 8)); occ[0, 0] = 1.0
+    piece = np.zeros((8, 8)); piece[0, 0] = 0.9
+    conf = ui.label_confidence(occ, piece, grid)
+    assert conf[0, 0] == 0.9 and conf[4, 4] == 1.0 and ui.reliability_warning(conf) == ""
+    piece[0, 0] = 0.01                                    # king forced onto a8 against the models' opinion
+    occ[7, :3] = 0.99                                     # three squares the models saw pieces on, decoded empty
+    conf = ui.label_confidence(occ, piece, grid)
+    assert len(ui.forced_squares(conf)) == 4
+    assert "Couldn't read this board reliably" in ui.reliability_warning(conf)
