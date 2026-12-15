@@ -8,7 +8,7 @@ import chess.engine
 PIECES = ["P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"]  # 12 classes; index = class id
 
 
-def grid_to_fen(grid, turn="w"):
+def grid_to_fen(grid, turn="w", castling="-"):
     """grid: 8x8 nested list of piece symbols or None/'' (row 0 = rank 8). Returns a full FEN."""
     rows = []
     for row in grid:
@@ -20,7 +20,7 @@ def grid_to_fen(grid, turn="w"):
             else:
                 empty += 1
         rows.append(s + (str(empty) if empty else ""))
-    return "/".join(rows) + f" {turn} - - 0 1"
+    return "/".join(rows) + f" {turn} {castling} - 0 1"
 
 
 def check_position(fen):

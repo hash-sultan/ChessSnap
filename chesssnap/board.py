@@ -59,6 +59,53 @@ def all_square_crops(warped, extra_above=1.0):
     return [square_crop(warped, r, c, extra_above) for r in range(8) for c in range(8)]
 
 
+def upright_k(corners):
+    """How many quarter-turns to roll the [a8, h8, h1, a1] corners so pieces stand upright in the warp.
+
+    Pieces lean away from the camera, i.e. towards "up" in the photo. The warp always puts the square-crop
+    extension (extra_above) towards the top of the warped image, so we pick the corner roll k for which
+    the photo's up-direction at the board centre maps closest to the warped image's up-direction.
+    With k = 0 (the old behaviour) that only holds when the photo is taken from White's side.
+    """
+    c = np.asarray(corners, dtype=np.float32).reshape(4, 2)
+    ctr = c.mean(axis=0)
+    up = ctr - np.array([0, 0.05 * (np.ptp(c[:, 1]) + 1)], np.float32)
+    best, best_k = -2.0, 0
+    for k in range(4):
+        p = cv2.perspectiveTransform(np.array([[ctr, up]], np.float32), homography(np.roll(c, -k, axis=0)))[0]
+        d = p[1] - p[0]
+        score = -d[1] / (np.linalg.norm(d) + 1e-9)     # cosine with warped "up" (0, -1)
+        if score > best:
+            best, best_k = score, k
+    return best_k
+
+
+def warped_to_board(r, c, k):
+    """Cell (r, c) of a warp made with corners rolled by k -> (row, col) on the board (row 0 = rank 8)."""
+    for _ in range(k):
+        r, c = c, 7 - r
+    return r, c
+
+
+def board_crops(img, corners, upright=False, extra_above=1.0):
+    """64 square crops in FEN order (a8, b8, ... h1).
+
+    upright=False: crops come from the a8-at-top warp (the original behaviour; pieces appear sideways or
+    upside-down when the photo was not taken from White's side).
+    upright=True: the warp is rotated so the camera is at the bottom, so every piece stands upright and the
+    extra_above strip holds the piece's own body. Models must be trained on crops made the same way.
+    """
+    k = upright_k(corners) if upright else 0
+    w = warp(img, np.roll(np.asarray(corners, np.float32).reshape(4, 2), -k, axis=0))
+    crops = all_square_crops(w, extra_above)
+    out = [None] * 64
+    for r in range(8):
+        for c in range(8):
+            R, C = warped_to_board(r, c, k)
+            out[R * 8 + C] = crops[r * 8 + c]
+    return out
+
+
 def draw_grid(img, corners, color=(0, 255, 0)):
     """Overlay the 8x8 grid on the original image for visual checks."""
     inv = np.linalg.inv(homography(corners))

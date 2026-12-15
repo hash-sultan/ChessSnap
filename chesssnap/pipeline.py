@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from . import board
+from . import board, decode
 from .engine import PIECES
 from .models import load_checkpoint
 from .train import make_transforms
@@ -14,27 +14,91 @@ from .train import make_transforms
 class Recognizer:
     def __init__(self, occ_ckpt, piece_ckpt, device=None):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.occ, _ = load_checkpoint(occ_ckpt, self.device)
-        self.piece, _ = load_checkpoint(piece_ckpt, self.device)
+        self.occ, occ_meta = load_checkpoint(occ_ckpt, self.device)
+        self.piece, piece_meta = load_checkpoint(piece_ckpt, self.device)
+        # checkpoints trained on upright crops (tools/build_crops.py --upright) say so; older ones did not.
+        # Each net gets crops in its own style, so an upright occupancy net can pair with an older piece net.
+        self.occ_upright = bool(occ_meta.get("upright", False))
+        self.piece_upright = bool(piece_meta.get("upright", False))
+        self.upright = self.occ_upright and self.piece_upright
         self.tf = make_transforms(train=False)
 
+    def _batch(self, img_rgb, corners, upright):
+        crops = board.board_crops(img_rgb, corners, upright=upright)
+        return torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
+
     @torch.no_grad()
-    def predict(self, img_rgb, corners):
+    def probs(self, img_rgb, corners):
+        """(occ_prob (64,), piece_probs (64, 12), warped) for one photo; squares in FEN order (a8 ... h1)."""
+        warped = board.warp(img_rgb, corners)
+        x_occ = self._batch(img_rgb, corners, self.occ_upright)
+        x_piece = x_occ if self.piece_upright == self.occ_upright else self._batch(img_rgb, corners, self.piece_upright)
+        occ_prob = self.occ(x_occ).softmax(1)[:, 1].cpu().numpy()
+        piece_probs = self.piece(x_piece).softmax(1).cpu().numpy()      # all 64 squares: needed by the legal decoder
+        return occ_prob, piece_probs, warped
+
+    def predict(self, img_rgb, corners, legal=False, turn="w"):
         """img_rgb: HxWx3 uint8 RGB array. corners: [a8, h8, h1, a1] in image pixels.
 
-        Returns dict: grid (8x8 symbols/None), occ_prob (8x8), piece_prob (8x8, 0 where empty), warped.
+        legal=False: each square's top guess on its own (the original behaviour).
+        legal=True: the most likely position that obeys the rules of chess (see chesssnap.decode).
+        Returns dict: grid (8x8 symbols/None), occ_prob (8x8), piece_prob (8x8, 0 where empty), warped,
+        raw_grid (per-square top guesses), changed (squares the legal decoder overrode), legal_ok.
         """
-        warped = board.warp(img_rgb, corners)
-        crops = board.all_square_crops(warped)
-        x = torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
-        occ_prob = self.occ(x).softmax(1)[:, 1].cpu().numpy()
-        occupied = occ_prob > 0.5
-        grid = [[None] * 8 for _ in range(8)]
-        piece_prob = np.zeros(64)
-        if occupied.any():
-            p = self.piece(x[torch.as_tensor(occupied)]).softmax(1).cpu().numpy()
-            for k, i in enumerate(np.flatnonzero(occupied)):
-                grid[i // 8][i % 8] = PIECES[int(p[k].argmax())]
-                piece_prob[i] = p[k].max()
+        occ_prob, piece_probs, warped = self.probs(img_rgb, corners)
+        probs = decode.square_probs(occ_prob, piece_probs)
+        raw = np.where(occ_prob > 0.5, piece_probs.argmax(1), decode.EMPTY)    # original rule: occupied first, then piece
+        raw_grid = [[decode.LABELS[raw[r * 8 + c]] for c in range(8)] for r in range(8)]
+        if legal:
+            d = decode.legal_decode(probs, turn)
+            grid, changed, ok = d["grid"], d["changed"], d["ok"]
+        else:
+            grid, changed, ok = raw_grid, [], None
+        piece_prob = np.array([piece_probs[i, PIECES.index(grid[i // 8][i % 8])] if grid[i // 8][i % 8] else 0.0
+                               for i in range(64)])
         return {"grid": grid, "occ_prob": occ_prob.reshape(8, 8), "piece_prob": piece_prob.reshape(8, 8),
-                "warped": warped}
+                "warped": warped, "raw_grid": raw_grid, "changed": changed, "legal_ok": ok}
+
+
+def colour_split(grid):
+    """Mean rank of Black's pieces minus mean rank of White's (positive when White sits at the bottom)."""
+    wr = [8 - r for r in range(8) for c in range(8) if grid[r][c] and grid[r][c].isupper()]
+    br = [8 - r for r in range(8) for c in range(8) if grid[r][c] and grid[r][c].islower()]
+    return float(np.mean(br) - np.mean(wr)) if wr and br else 0.0
+
+
+def light_square_parity(img_rgb, corners):
+    """How much brighter the a8-parity squares are than the others (grey levels) for corners [a8, h8, h1, a1].
+
+    a8 and h1 are light squares on every chessboard ("light square on the right"). A positive value says the corner
+    labelling has the right parity; turning the board by 90 degrees flips the sign. Uses the median of small central
+    patches, so the pieces standing on some squares do not swamp it.
+    """
+    import cv2
+    w = cv2.cvtColor(board.warp(img_rgb, corners), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    s, m = board.SQUARE, board.MARGIN
+    vals = [[], []]
+    for r in range(8):
+        for c in range(8):
+            y, x = m + r * s + s // 4, m + c * s + s // 4
+            vals[(r + c) % 2].append(np.median(w[y:y + s // 2, x:x + s // 2]))
+    return float(np.median(vals[0]) - np.median(vals[1]))
+
+
+def analyse_rotations(rec, img_rgb, pts, legal=True, turn="w", min_contrast=12.0):
+    """Board corners in any order -> (k, result) for the most plausible of the 4 board rotations.
+
+    Two cues: the light-square parity of the photo (rules out two of the four rotations when the squares contrast
+    clearly) and where the recognised colours sit (White's pieces low, Black's high, as in a real game).
+    """
+    base = board.order_corners(pts)
+    tries = []
+    for k in range(4):
+        c = np.roll(base, -k, axis=0)
+        par = light_square_parity(img_rgb, c)
+        res = rec.predict(img_rgb, c, legal=legal, turn=turn)
+        tries.append((k, par, colour_split(res["grid"]), res))
+    strong = [t for t in tries if t[1] > min_contrast]
+    pool = strong if len(strong) == 2 else tries
+    k, _, _, res = max(pool, key=lambda t: t[2])
+    return k, res

@@ -1,9 +1,10 @@
-"""Label your own photos: tap corners, review the model's guess, fix the FEN, save to labels.csv.
+"""Label your own photos: board corners are found automatically, review the model's guess, fix the FEN, save.
 
 python tools/label_photos.py [folder]      (default data/own_photos; put the .jpg/.png files there first)
 
-For each photo: pick it, tap the 4 board corners, press Predict, correct the FEN (the preview board next to
-it should match the photo), fill in author/licence/url, press Save. Saved rows go to <folder>/labels.csv in the
+For each photo: pick it; the board is found and predicted automatically (if the green grid is off, tap near a
+wrong corner to move it, or tap all 4, then press Predict). Correct the FEN (the preview board next to it should
+match the photo), fill in author/licence/url, press Save. Saved rows go to <folder>/labels.csv in the
 format chesssnap.own_photos expects. Evaluate afterwards with:
     python -m chesssnap.evaluate --own data/own_photos --tag _jit
 """
@@ -44,10 +45,20 @@ def todo():
 
 
 def load(name):
+    """Load a photo, find the board and, if found, run the prediction straight away."""
     if not name:
-        return None, [], None, "", "", None
+        return None, [], None, "", "", None, None, ""
     img = cv2.cvtColor(cv2.imread(str(FOLDER / name)), cv2.COLOR_BGR2RGB)
-    return img, [], None, "", "Tap the 4 board corners on the photo.", None
+    pts = chessapp.auto_corners(img)
+    if not pts:
+        return img, [], None, "", chessapp.MISSED_MSG, None, None, ""
+    prev = chessapp.overlay(img, pts, chessapp.AUTO)
+    try:
+        fen, heat, shaky, rot = predict(img, pts)
+        prev = chessapp.overlay(img, pts, rot)
+    except Exception as e:  # noqa: BLE001  (e.g. no checkpoints yet) - corners are still useful
+        return img, pts, prev, "", f"{chessapp.FOUND_MSG}\n\nPrediction failed: {e}", None, None, ""
+    return img, pts, prev, fen, chessapp.FOUND_MSG + " Press Predict again after fixing corners.", rot, heat, shaky
 
 
 def predict(img, pts):
@@ -89,7 +100,7 @@ with gr.Blocks(title="ChessSnap labelling") as demo:
     names = todo()
     sel = gr.Dropdown(names, value=names[0] if names else None, label="Photo to label")
     with gr.Row():
-        photo = gr.Image(label="Tap the 4 board corners", type="numpy")
+        photo = gr.Image(label="Photo - tap to fix a corner (or tap all 4)", type="numpy")
         prev = gr.Image(label="Corner preview", interactive=False)
     status = gr.Markdown()
     go = gr.Button("Predict", variant="primary")
@@ -103,7 +114,8 @@ with gr.Blocks(title="ChessSnap labelling") as demo:
         author, licence, url = gr.Textbox(label="Author"), gr.Textbox(label="Licence (e.g. CC BY-SA 4.0)"), gr.Textbox(label="Source URL")
     savebtn = gr.Button("Save label")
 
-    sel.change(load, sel, [photo, pts, prev, fen, status, rot])
+    sel.change(load, sel, [photo, pts, prev, fen, status, rot, heat, shaky])
+    demo.load(load, sel, [photo, pts, prev, fen, status, rot, heat, shaky])
     photo.select(chessapp.on_tap, [photo, pts, gr.State(chessapp.AUTO)], [pts, prev])
     go.click(predict, [photo, pts], [fen, heat, shaky, rot])
     fen.change(preview, fen, board_view)

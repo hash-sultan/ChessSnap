@@ -1,14 +1,16 @@
 """Build the per-square crop dataset from ChessReD2K (run on Colab; works locally on the sample images).
 
-Usage: python tools/build_crops.py --root data/chessred --out data/crops [--split train] [--max-images N] [--zip]
+Usage: python tools/build_crops.py --root data/chessred --out data/crops --upright [--split train] [--max-images N] [--zip]
 
 Output: <out>/<split>/<image_id>_<r><c>.jpg  (64x128 crops: the square plus one square-height above)
+        <out>/meta.json   {"upright": bool} - crop style, copied into the checkpoints by train.py
         <out>/labels.csv  columns: path,split,image_id,camera,row,col,occupied,cls
         cls = index into engine.PIECES (-1 for empty squares). With --zip also writes <out>.zip.
 Images missing under --root are skipped, so a partial download still works.
 """
 import argparse
 import csv
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -31,6 +33,9 @@ def main():
                     help="if >0: build jittered copies; each copy draws sigma~U(0,max) px (original resolution) and adds "
                          "Gaussian noise of that sigma to each corner, to teach the models to tolerate imprecise taps")
     ap.add_argument("--copies", type=int, default=1, help="number of jittered copies per image (with --jitter-max)")
+    ap.add_argument("--upright", action="store_true",
+                    help="rotate each warp so the camera is at the bottom: pieces stand upright in every crop "
+                         "(recommended; ChessReD photos are taken from all four sides of the board)")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -53,7 +58,7 @@ def main():
                     variants.append((c, r["corners"] + rng.normal(0, sigma, (4, 2)).astype(np.float32)))
             for tag, corners in variants:
                 suffix = "" if tag is None else f"_j{tag}"
-                crops = board.all_square_crops(board.warp(img, corners))
+                crops = board.board_crops(img, corners, upright=a.upright)
                 for i, crop in enumerate(crops):
                     row, col = divmod(i, 8)
                     sym = r["grid"][row][col]
@@ -63,6 +68,7 @@ def main():
                                 chessred.SYMBOL_TO_CLASS[sym] if sym else -1])
             if (k + 1) % 100 == 0:
                 print(f"  {k + 1}/{len(recs)}")
+    json.dump({"upright": a.upright}, open(out / "meta.json", "w"))
     if a.zip:
         shutil.make_archive(str(out), "zip", out)
         print("wrote", f"{out}.zip")

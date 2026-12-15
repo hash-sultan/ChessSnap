@@ -1,4 +1,4 @@
-"""ChessSnap demo app: photo -> tap 4 corners -> recognised position, FEN and Stockfish best move.
+"""ChessSnap demo app: photo -> board found automatically (or tap 4 corners) -> position, FEN and best move.
 
 Run: python app/app.py      (needs checkpoints/occupancy_resnet18.pt and checkpoints/piece_resnet18.pt)
 """
@@ -15,8 +15,10 @@ import gradio as gr
 import numpy as np
 
 from chesssnap import board as B
-from chesssnap import chessred, engine
-from chesssnap.pipeline import Recognizer
+from chesssnap import calibrate as CAL
+from chesssnap import chessred, decode, engine
+from chesssnap.detect import detect_corners
+from chesssnap.pipeline import Recognizer, analyse_rotations
 
 CKPT = ROOT / "checkpoints"
 DATA = ROOT / "data" / "chessred"
@@ -33,9 +35,11 @@ _rec = None
 def get_recognizer():
     global _rec
     if _rec is None:
-        # prefer the jitter-trained models (robust to imprecise taps); fall back to the clean-trained ones
-        tag = "_jit" if (CKPT / "occupancy_resnet18_jit.pt").exists() and (CKPT / "piece_resnet18_jit.pt").exists() else ""
-        occ, piece = CKPT / f"occupancy_resnet18{tag}.pt", CKPT / f"piece_resnet18{tag}.pt"
+        # for each net: prefer upright-crop models (notebook 04), then jitter-trained (robust to imprecise taps),
+        # then clean-trained. The nets may differ in crop style; the Recognizer gives each its own crops.
+        def pick(name):
+            return next((p for t in ("_up", "_jit", "") if (p := CKPT / f"{name}{t}.pt").exists()), CKPT / f"{name}.pt")
+        occ, piece = pick("occupancy_resnet18"), pick("piece_resnet18")
         print("Loading models:", occ.name, piece.name)
         if not (occ.exists() and piece.exists()):
             raise gr.Error("Model checkpoints not found in ./checkpoints (see README).")
@@ -77,19 +81,53 @@ def overlay(img, pts, rot):
     return out
 
 
-def on_photo(img):
-    return [], None, None, "Tap the 4 board corners on the photo (any order).", None
+FOUND_MSG = ("Board found automatically - check the green grid. If a corner is off, tap where it should be "
+             "(a tap near a corner moves just that corner); tap far from the board to start over and tap all 4.")
+MISSED_MSG = "Couldn't find the board automatically - tap its 4 outer corners on the photo (any order)."
+
+
+def auto_corners(img):
+    """Detected corners as a list of [x, y] (any order is fine for the rest of the app), or []."""
+    if img is None:
+        return []
+    c = detect_corners(img)
+    return [] if c is None else [[float(x), float(y)] for x, y in c]
+
+
+def on_photo(img, rot=None):
+    pts = auto_corners(img)
+    prev = overlay(img, pts, rot or AUTO) if pts else None
+    return pts, prev, None, FOUND_MSG if pts else MISSED_MSG, None
+
+
+def update_points(pts, xy):
+    """Add a tap. With 4 corners already set, a tap within ~1.5 squares of one moves that corner; else start over."""
+    if len(pts) == 4:
+        c = np.asarray(B.order_corners(pts))
+        square = np.mean([np.linalg.norm(c[(i + 1) % 4] - c[i]) for i in range(4)]) / 8
+        d = np.linalg.norm(np.asarray(pts, np.float32) - xy, axis=1)
+        if d.min() < 1.5 * square:
+            pts = [list(p) for p in pts]
+            pts[int(d.argmin())] = list(xy)
+            return pts
+        return [list(xy)]
+    return pts + [list(xy)]
 
 
 def on_tap(img, pts, rot, evt: gr.SelectData):
     if img is None:
         return pts, None
-    pts = (pts if len(pts) < 4 else []) + [[evt.index[0], evt.index[1]]]
+    pts = update_points(pts, [float(evt.index[0]), float(evt.index[1])])
     return pts, overlay(img, pts, rot)
 
 
 def on_reset(img):
     return [], img, None
+
+
+def on_redetect(img, rot):
+    pts = auto_corners(img)
+    return pts, (overlay(img, pts, rot) if pts else img), (FOUND_MSG if pts else MISSED_MSG)
 
 
 def on_rotate(img, pts, rot):
@@ -124,9 +162,9 @@ def confidence_map(res):
     return out, ", ".join(shaky) if shaky else "none"
 
 
-def render(grid, turn):
+def render(grid, turn, castle=True):
     """Grid -> board SVG, FEN, best-move text, Lichess link."""
-    fen = engine.grid_to_fen(grid, turn)
+    fen = engine.grid_to_fen(grid, turn, decode.castling_rights(grid) if castle else "-")
     bd = chess.Board(fen)
     problems = engine.check_position(fen)
     svg = chess.svg.board(bd, size=420)
@@ -143,57 +181,86 @@ def render(grid, turn):
         return svg, fen, f"*{e}*", link
 
 
-def analyse(img, pts, rot, turn):
+def side_to_move(grid, turn):
+    """Returns (turn, note): the other side when the user's pick is impossible (chesssnap.decode.side_to_move)."""
+    new = decode.side_to_move(grid, turn)
+    if new == turn:
+        return turn, ""
+    side = "White" if new == "w" else "Black"
+    return new, f"{side} is in check, so it must be {side}'s move: switched the side to move."
+
+
+def analyse(img, pts, rot, turn, legal=True, castle=True):
     if img is None or len(pts) != 4:
         raise gr.Error("Upload a photo and tap exactly 4 corners first.")
     rec = get_recognizer()
     if rot == AUTO:
-        # try the 4 rotations; keep the one where White's pieces sit lowest and Black's highest
-        # (colour recognition is very reliable; in real games White starts on the low ranks)
-        def colour_split(g):
-            wr = [8 - r for r in range(8) for c in range(8) if g[r][c] and g[r][c].isupper()]
-            br = [8 - r for r in range(8) for c in range(8) if g[r][c] and g[r][c].islower()]
-            return np.mean(br) - np.mean(wr) if wr and br else 0.0
-
-        tries = []
-        for name, k in ROTATIONS.items():
-            if k is not None:
-                res = rec.predict(img, board_corners(pts, name))
-                tries.append((-colour_split(res["grid"]), name, res))
-        _, rot, res = min(tries, key=lambda t: t[0])
+        # light-square parity of the photo + where White's and Black's pieces sit (chesssnap.pipeline)
+        k, res = analyse_rotations(rec, img, pts, legal=legal, turn=turn)
+        rot = next(name for name, v in ROTATIONS.items() if v == k)
     else:
-        res = rec.predict(img, board_corners(pts, rot))
+        res = rec.predict(img, board_corners(pts, rot), legal=legal, turn=turn)
     heat, shaky = confidence_map(res)
-    svg, fen, move, link = render(res["grid"], turn)
-    return res["grid"], heat, f"Rotation used: {rot}. Low-confidence squares: {shaky}", svg, fen, move, link, rot
+    turn, turn_note = side_to_move(res["grid"], turn)
+    svg, fen, move, link = render(res["grid"], turn, castle)
+    note = f"Rotation used: {rot}. Low-confidence squares: {shaky}"
+    if turn_note:
+        note += f"\n\n{turn_note}"
+    if res["changed"]:
+        fixes = ", ".join(f"{SQUARES[i]} {PIECE_NAMES[b or '']} -> {PIECE_NAMES[a or '']}" for i, b, a in res["changed"])
+        note += f"\n\nChess rules corrected: {fixes}"
+    return res["grid"], heat, note, svg, fen, move, link, rot, turn
 
 
-def fix_square(grid, square, piece_label, turn):
+def fix_square(grid, square, piece_label, turn, castle=True):
     if not grid:
         raise gr.Error("Analyse a photo first.")
     sym = {v: k for k, v in PIECE_NAMES.items()}[piece_label]
     r, c = 8 - int(square[1]), "abcdefgh".index(square[0])
     grid = [row[:] for row in grid]
     grid[r][c] = sym or None
-    svg, fen, move, link = render(grid, turn)
+    svg, fen, move, link = render(grid, turn, castle)
     return grid, svg, fen, move, link
 
 
-def change_turn(grid, turn):
+def change_turn(grid, turn, castle=True):
     if not grid:
         return None, None, None, None
-    return render(grid, turn)
+    return render(grid, turn, castle)
+
+
+def on_calibrate(img, pts, progress=gr.Progress()):
+    """Fine-tune the models on a photo of the user's own set in the starting position (chesssnap.calibrate)."""
+    global _rec
+    if img is None or len(pts) != 4:
+        raise gr.Error("Upload a photo of your set in the starting position and check its 4 corners first.")
+    base = get_recognizer()
+    base = getattr(base, "base", base)               # always adapt from the original models
+    progress(0, desc="Adapting to your chess set")
+    new = CAL.calibrate(base, img, B.order_corners(pts))
+    new.base = base
+    _rec = new
+    return "Adapted to this chess set. Now upload a photo of a game position and press Analyse."
+
+
+def on_uncalibrate():
+    global _rec
+    if _rec is not None and getattr(_rec, "base", None) is not None:
+        _rec = _rec.base
+    return "Back to the original models."
 
 
 with gr.Blocks(title="ChessSnap") as demo:
     gr.Markdown("# ChessSnap\nPhoto of a chessboard → recognised position → best move. "
-                "**1.** Upload or take a photo  **2.** Tap the 4 outer corners  **3.** Analyse.")
+                "**1.** Upload or take a photo  **2.** Check the board grid found automatically (tap to fix a corner)  "
+                "**3.** Analyse.")
     pts, grid = gr.State([]), gr.State(None)
     with gr.Row():
         with gr.Column():
-            photo = gr.Image(label="1. Photo - tap the 4 board corners here", type="numpy", sources=["upload", "webcam"])
+            photo = gr.Image(label="1. Photo - tap here to fix a corner", type="numpy", sources=["upload", "webcam"])
             with gr.Row():
-                reset = gr.Button("Reset corners")
+                reset = gr.Button("Clear corners (tap all 4)")
+                redetect = gr.Button("Find board again")
                 if EXAMPLES:
                     ex = gr.Dropdown(list(EXAMPLES), label="Or load an example photo")
             rot = gr.Radio(list(ROTATIONS), value=list(ROTATIONS)[0], label="Board rotation (Auto-detect works for most photos; otherwise the red a8 marker should sit at White's left-hand corner)")
@@ -201,6 +268,8 @@ with gr.Blocks(title="ChessSnap") as demo:
     status = gr.Markdown()
     with gr.Row():
         turn = gr.Radio(["w", "b"], value="w", label="Side to move")
+        legal = gr.Checkbox(True, label="Use chess rules to fix impossible boards")
+        castle = gr.Checkbox(True, label="Allow castling where king and rook are on their home squares")
         go = gr.Button("3. Analyse", variant="primary")
     with gr.Row():
         with gr.Column():
@@ -217,15 +286,27 @@ with gr.Blocks(title="ChessSnap") as demo:
                 pc = gr.Dropdown(list(PIECE_NAMES.values()), value="empty", label="Piece")
                 fixb = gr.Button("Apply fix")
 
-    photo.upload(on_photo, photo, [pts, preview, grid, status, svg])
+    with gr.Accordion("Using your own chess set? Adapt the models to it (optional)", open=False):
+        gr.Markdown("Set up your pieces in the **starting position**, take a photo, upload it above and check the "
+                    "corners, then press the button. Takes about a minute; it lasts until the app restarts.")
+        with gr.Row():
+            calb = gr.Button("Adapt to this set (photo shows the starting position)")
+            uncalb = gr.Button("Use the original models")
+        calmsg = gr.Markdown()
+
+    photo.upload(on_photo, [photo, rot], [pts, preview, grid, status, svg])
     photo.select(on_tap, [photo, pts, rot], [pts, preview])
     reset.click(on_reset, photo, [pts, preview, grid])
+    redetect.click(on_redetect, [photo, rot], [pts, preview, status])
     rot.change(on_rotate, [photo, pts, rot], preview)
     if EXAMPLES:
         ex.change(load_example, ex, [photo, pts, preview, rot])
-    go.click(analyse, [photo, pts, rot, turn], [grid, heat, shaky, svg, fen, move, link, rot])
-    fixb.click(fix_square, [grid, sq, pc, turn], [grid, svg, fen, move, link])
-    turn.change(change_turn, [grid, turn], [svg, fen, move, link])
+    go.click(analyse, [photo, pts, rot, turn, legal, castle], [grid, heat, shaky, svg, fen, move, link, rot, turn])
+    fixb.click(fix_square, [grid, sq, pc, turn, castle], [grid, svg, fen, move, link])
+    turn.change(change_turn, [grid, turn, castle], [svg, fen, move, link])
+    castle.change(change_turn, [grid, turn, castle], [svg, fen, move, link])
+    calb.click(on_calibrate, [photo, pts], calmsg)
+    uncalb.click(on_uncalibrate, None, calmsg)
 
 if __name__ == "__main__":
     demo.launch()

@@ -4,6 +4,7 @@ python -m chesssnap.train --task piece --backbone resnet18 --crops data/crops --
 Writes <out>/<task>_<backbone>.pt with keys: state_dict, backbone, num_classes, task, val_acc, history.
 """
 import argparse
+import json
 import time
 from pathlib import Path
 
@@ -66,6 +67,8 @@ def main():
     ap.add_argument("--bs", type=int, default=128)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--init", help="start from this checkpoint's weights instead of ImageNet (same backbone and task), "
+                                   "e.g. to adapt the _jit models to upright crops on a CPU")
     a = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -77,10 +80,24 @@ def main():
     weights = (counts.sum() / (ncls * counts)).to(device)
     tl = DataLoader(tr, a.bs, shuffle=True, num_workers=a.workers, pin_memory=device == "cuda")
     vl = DataLoader(va, a.bs, num_workers=a.workers)
-    model = make_model(a.backbone, ncls).to(device)
+    model = make_model(a.backbone, ncls, pretrained=not a.init)
+    if a.init:
+        ck = torch.load(a.init, map_location="cpu")
+        if (ck["backbone"], ck["num_classes"]) != (a.backbone, ncls):
+            raise SystemExit(f"{a.init} is a {ck['backbone']} with {ck['num_classes']} classes")
+        model.load_state_dict(ck["state_dict"])
+        print("initialised from", a.init)
+    model = model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * len(tl))
     loss_fn = nn.CrossEntropyLoss(weight=weights)
+    meta = Path(a.crops) / "meta.json"
+    upright = bool(json.load(open(meta)).get("upright", False)) if meta.exists() else False
+    for d in a.extra_train:  # all crop folders must share the crop style
+        m = Path(d) / "meta.json"
+        if (bool(json.load(open(m)).get("upright", False)) if m.exists() else False) != upright:
+            raise SystemExit(f"{d} was built with a different --upright setting than {a.crops}")
+    print("crop style:", "upright" if upright else "a8-at-top (legacy)")
     best, hist = 0.0, []
     Path(a.out).mkdir(parents=True, exist_ok=True)
     for ep in range(a.epochs):
@@ -95,7 +112,7 @@ def main():
         if acc >= best:
             best = acc
             torch.save({"state_dict": model.state_dict(), "backbone": a.backbone, "num_classes": ncls,
-                        "task": a.task, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}{a.tag}.pt")
+                        "task": a.task, "upright": upright, "val_acc": acc, "history": hist}, Path(a.out) / f"{a.task}_{a.backbone}{a.tag}.pt")
     print("best val_acc", best)
 
 

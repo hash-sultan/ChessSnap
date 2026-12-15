@@ -2,8 +2,9 @@
 
 Computer Vision course project (Hashim Sultan, BSAI-23058). See the proposal PDF in this repo.
 
-Pipeline: user-tapped corners → homography warp → per-square occupancy CNN → 12-class piece CNN → FEN →
-python-chess legality check → Stockfish best move, in a Gradio app.
+Pipeline: automatic board detection (or user-tapped corners) → homography warp → upright per-square crops →
+occupancy CNN → 12-class piece CNN → legal-board decoding → FEN (with castling rights) → Stockfish best move, in a
+Gradio app. An optional one-photo calibration adapts the CNNs to a new chess set.
 
 ## Setup
 ```
@@ -12,11 +13,97 @@ pip install -r requirements.txt
 pytest tests/
 python app/app.py
 ```
-Stockfish: set `STOCKFISH_PATH` or place the binary at `engines/stockfish.exe`.
+Stockfish: set `STOCKFISH_PATH`, place the binary at `engines/stockfish.exe`, or on Linux `apt install stockfish`.
+Models: copy `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt` (notebook 04; the best pair) into `checkpoints/`.
+The app picks each model separately: `_up`, then `_jit`, then the clean one.
+
+## Board detection (no corner tapping)
+`chesssnap/detect.py` finds the board on its own: Canny + Hough line segments → two line families → RANSAC fit of a
+square lattice (scored on the best 9x9 block of grid intersections, so checkered floors don't win) → the 8x8 window
+with the strongest light/dark checker pattern → refit on that window's own intersections. No training, so it is not
+tied to one board style. The app and the labelling tool run it on every photo; if a corner is off, tap near it to move
+just that corner. If nothing board-like is found, the app asks for the 4 taps as before.
+
+```
+python tools/eval_detect.py                      # ChessReD test images under data/chessred
+python tools/eval_detect.py --examples           # the photos bundled with the app
+python tools/eval_detect.py --own data/own_photos --debug-dir data/own_photos/_det   # your labelled photos
+```
+On 56 ChessReD test photos: 96% within half a square on every corner (median 0.10 squares), about 1.3 s per photo on CPU.
+
+## Upright crops (retrain needed)
+ChessReD photos are taken from all four sides of the board, but crops used to always extend towards rank 8. In ~75% of
+the training crops the pieces therefore lay sideways or upside-down, and the extra strip above the square showed the
+neighbouring square instead of the piece. Photos taken from White's side (e.g. the own-photo set) only ever produce
+upright crops, which matched just ~25% of the training data. `board.board_crops(..., upright=True)` rotates each warp
+so the camera is at the bottom. Build crops with `tools/build_crops.py --upright` and train with
+`notebooks/04_upright_retrain_colab.ipynb`. Checkpoints record their crop style (`upright` key), so old checkpoints
+keep working unchanged; the app prefers `*_up.pt`, then `*_jit.pt`, then the clean ones.
+
+## Legal-board decoding
+Taking each square's top guess on its own can produce boards no game can reach (two white kings, a pawn on rank 1,
+nine pawns). `chesssnap/decode.py` instead picks the most likely labelling (highest summed log-probability over the
+64 squares) that obeys: exactly one king per side, kings not adjacent, no pawns on the back ranks, at most 8 pawns and
+16 pieces per side, no more promoted pieces than missing pawns, and the two kings not both in check. The king pair is
+searched exhaustively; count rules are repaired greedily. On by default in the app (checkbox), `--legal` in
+`chesssnap.evaluate`. The app also lists every square the rules changed.
+
+Castling rights are read from the board (king and rook on their home squares) so Stockfish can consider castling;
+a checkbox turns this off when the pieces moved earlier.
+
+## Board rotation
+With automatic corners the app must still decide which corner is a8. Two cues (`pipeline.analyse_rotations`):
+the light-square parity of the photo (a8 and h1 are light squares, which rules out two of the four rotations when
+the squares contrast clearly) and where the recognised colours sit (White low, Black high).
+
+## One-photo calibration (new chess sets)
+On chess sets the models never saw, accuracy collapses (see the own-photo results below). `chesssnap/calibrate.py`
+follows Wölflein & Arandjelović (2021): photograph your set in the starting position once, and both CNNs are
+fine-tuned on those 64 labelled squares (8 slightly jittered warps, colour/affine augmentation, frozen BatchNorm
+statistics, class-balanced loss) for 40 steps, about a minute on a CPU. In the app: "Using your own chess set?"
+section. Not yet measured on real photos of other sets.
+
+## Results (ChessReD2K test split, 306 photos, ResNet-18)
+| Setup | Boards with 0 mistakes | ≤1 mistake | Squares wrong |
+|---|---|---|---|
+| Published end-to-end baseline (Masouris & van Gemert, 2024) | 15.26% | — | — |
+| `_jit` models, ground-truth corners, per-square top guess | 76.8% | 92.8% | 0.59% |
+| `_jit` models, ground-truth corners, legal-board decoding | 81.7% | 94.4% | 0.42% |
+| `_jit` models, automatic corners + rotation, legal decoding | 78.4% | 88.2% | 2.4% |
+| **`_up` models, ground-truth corners, per-square top guess** | 89.5% | 97.4% | 0.28% |
+| **`_up` models, ground-truth corners, legal-board decoding** | **92.8%** | 97.7% | 0.19% |
+| **`_up` models, automatic corners + rotation, legal decoding** | **87.6%** | 91.5% | 2.3% |
+
+The `_up` models are trained on upright crops (notebook 04): validation accuracy 99.99% occupancy, 99.15% piece (the
+`_jit` piece model had 96.9%). Per camera with ground-truth corners and legal decoding: Huawei 91.3%, iPhone 91.3%, S8 96%.
+The upright piece model gives nearly all of the gain; the upright occupancy model alone moved 81.7% to 83.0%.
+
+The automatic rows use the seeded detector (best of 3 fixed seeds, so results repeat). It finds the board in 98.7% of
+photos (4 of 306 missed); the rest of the gap to the ground-truth rows comes from grids shifted by a square or the wrong
+rotation, which the app lets you fix by tapping a corner or picking the rotation. It takes about 5 s per photo on a
+4-core CPU; with tapped corners about 0.25 s. Files: `results/new/eval_test_resnet18_*.json`.
+Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models): 0% boards, 43% squares wrong
+(`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
+
+## Side to move
+A photo does not show whose move it is, so the app asks. If the other king is already in check, only that side can be
+to move, and the app switches to it and says so (`decode.side_to_move`).
+
+## Trying the app in Colab
+Open `notebooks/05_run_app_colab.ipynb` in Colab and Run all (CPU is enough). It gets the code, copies the `_up`
+models from `MyDrive/chesssnap/checkpoints/`, installs Stockfish and shows the app in the notebook. Setting
+`SHARE = True` gives a public Gradio link instead: anyone who has it can use the app while the cell runs.
+
+## Retraining on upright crops (Colab)
+Open `notebooks/04_upright_retrain_colab.ipynb` in Colab, choose a T4 GPU runtime and Run all. It clones this repo's
+branch, downloads ChessReD2K, builds upright crops and saves `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt`
+to `MyDrive/chesssnap/checkpoints/`.
 
 ## Status
-- [x] Geometry (`chesssnap/board.py`), FEN + engine (`chesssnap/engine.py`), app skeleton with stub recognition
-- [ ] ChessReD2K loader and crop datasets
-- [ ] Colab training of occupancy and piece classifiers
-- [ ] Pipeline, evaluation, ablations, error analysis
-- [ ] Own test photos, HF Space deployment, report
+- [x] Geometry, FEN + engine, Gradio app
+- [x] ChessReD2K loader and crop datasets; Colab training of occupancy and piece classifiers
+- [x] Automatic board detection, upright crops, legal-board decoding, castling rights, rotation by square colour
+- [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
+- [x] Upright retrain (notebook 04) and its evaluation
+- [ ] Real photos of 2-3 other chess sets, with and without calibration
+- [ ] HF Space deployment, report
