@@ -17,8 +17,8 @@ import numpy as np
 
 from chesssnap import board as B
 from chesssnap import calibrate as CAL
+from chesssnap import corners as CORNERS
 from chesssnap import decode, engine, ui
-from chesssnap.detect import detect_corners
 from chesssnap.pipeline import Recognizer, analyse_rotations
 
 CKPT = ROOT / "checkpoints"
@@ -69,9 +69,10 @@ def on_upload(img):
     if img is None:
         return on_clear()
     photo = ui.shrink(img)
-    corners, dbg = detect_corners(photo, return_debug=True)
+    corners, info = CORNERS.find(photo)
+    print(f"corners: {info['status']} by {info['source']} (score {info['score']:.2f})")
     pts = [] if corners is None else corners.tolist()
-    return (photo, *_corner_outputs(photo, pts, ui.detection_message(corners is not None, dbg.get("checker", 0))))
+    return (photo, *_corner_outputs(photo, pts, ui.detection_message(info["status"])))
 
 
 def on_clear():

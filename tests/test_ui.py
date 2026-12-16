@@ -26,9 +26,9 @@ def test_tap_far_from_corners_starts_over():
 
 
 def test_detection_message():
-    assert ui.detection_message(False, 0) == ui.MISSED
-    assert ui.detection_message(True, 5) == ui.UNSURE
-    assert ui.detection_message(True, 60) == ui.FOUND
+    assert ui.detection_message("missed") == ui.MISSED
+    assert ui.detection_message("unsure") == ui.UNSURE
+    assert ui.detection_message("found") == ui.FOUND
 
 
 def test_shrink_caps_the_longest_side():

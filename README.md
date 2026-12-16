@@ -51,6 +51,25 @@ walnut-board photo that fix took the worst corner from 1.19 to 0.11 squares; the
 (`detect.STRONG_CHECKER`): about 2 s per photo instead of 6 on the bundled examples, same corners. The test-split
 numbers below predate both changes; re-run `tools/eval_detect.py` on ChessReD to refresh them.
 
+## Learned corner detector (departure from the proposal)
+The proposal planned classical detection only. It is right on most photos, but when it is wrong it is badly wrong:
+on the ChessReD test split 17 of 306 photos ended up with 10 or more wrong squares in automatic mode, and on a Fenit
+photo the grid slid by 1.4 squares. So the app now tries a small learned detector first (`chesssnap/corners.py`):
+a YOLO11n pose model that treats each board corner as an object of one class with one keypoint, the corner itself.
+The four corners look alike, so the model is not asked which is which; the app orders them and works out the
+rotation as before. The model runs from `checkpoints/corners_yolo.onnx` through onnxruntime. The app uses it when
+all 4 corners are confident (`corners.SURE`), otherwise the classical detector, and shows "not sure" when neither is
+convincing. Without the file the app behaves as before.
+
+Training data: ChessReD2K's 2,078 corner-labelled photos (its own split) and Fenit's 491 photos of a different board
+(Mendeley Data wpp9xnbcp6, CC BY 4.0, downloaded and hash-checked by `tools/fetch_fenit.py`). Train it with
+`notebooks/06_corner_yolo_colab.ipynb` (T4 GPU, about an hour). Compare the detectors on the test photos:
+```
+python tools/build_corner_data.py --chessred data/chessred --fenit data/external/fenit --out data/corner_yolo
+python tools/eval_detect.py --corner-set data/corner_yolo --source fenit --method lines   # or model, auto
+```
+Ultralytics, used for training only, is AGPL-3.0 licensed.
+
 ## Upright crops (retrain needed)
 ChessReD photos are taken from all four sides of the board, but crops used to always extend towards rank 8. In ~75% of
 the training crops the pieces therefore lay sideways or upside-down, and the extra strip above the square showed the
@@ -125,5 +144,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] Automatic board detection, upright crops, legal-board decoding, castling rights, rotation by square colour
 - [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
 - [x] Upright retrain (notebook 04) and its evaluation
+- [ ] Learned corner detector: train (notebook 06), score against the line detector
 - [ ] Real photos of 2-3 other chess sets, with and without calibration
 - [ ] HF Space deployment, report

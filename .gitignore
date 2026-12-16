@@ -19,3 +19,9 @@ data/checks/own_contact.jpg
 
 # generated Hugging Face Space bundle
 space/
+
+# downloaded third-party datasets (see their own licences)
+data/external/
+
+# built corner-detector training set (tools/build_corner_data.py)
+data/corner_yolo/

@@ -50,10 +50,9 @@ def tap(pts, xy):
     return pts, READY if len(pts) == 4 else TAPPING.format(n=len(pts))
 
 
-def detection_message(found, checker):
-    if not found:
-        return MISSED
-    return UNSURE if checker < UNSURE_CHECKER else FOUND
+def detection_message(status):
+    """Message for chesssnap.corners.find's status: "found", "unsure" or "missed"."""
+    return {"found": FOUND, "unsure": UNSURE}.get(status, MISSED)
 
 
 def overlay(img, pts):
