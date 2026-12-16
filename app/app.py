@@ -157,6 +157,9 @@ def _result(res, rot, turn, castle):
     if res["changed"]:
         notes.append("Corrected by the rules of chess: " + ", ".join(
             f"{SQUARES[i]} {PIECE_NAMES[b]} → {PIECE_NAMES[a]}" for i, b, a in res["changed"]))
+    if res.get("colour", {}).get("source") == "photo":
+        notes.append("Piece colours were read from the photo (the lighter pieces are White): the two sides separate "
+                     "clearly by brightness, which is more reliable than the model on sets unlike its training set.")
     return (res["grid"], rot, warning, svg, headline, links, gr.update(value=TURN_LABEL[new_turn]), fen, heat,
             "\n\n".join(notes), gr.update(visible=True))
 

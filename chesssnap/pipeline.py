@@ -5,14 +5,14 @@ import numpy as np
 import torch
 from PIL import Image
 
-from . import board, decode
+from . import board, colour, decode
 from .engine import PIECES
 from .models import load_checkpoint
 from .train import make_transforms
 
 
 class Recognizer:
-    def __init__(self, occ_ckpt, piece_ckpt, device=None):
+    def __init__(self, occ_ckpt, piece_ckpt, device=None, photo_colour=True):
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.occ, occ_meta = load_checkpoint(occ_ckpt, self.device)
         self.piece, piece_meta = load_checkpoint(piece_ckpt, self.device)
@@ -22,19 +22,23 @@ class Recognizer:
         self.piece_upright = bool(piece_meta.get("upright", False))
         self.upright = self.occ_upright and self.piece_upright
         self.tf = make_transforms(train=False)
+        self.photo_colour = photo_colour   # fall back to colours measured in the photo (see chesssnap.colour)
+        self.colour_info = {"source": "model", "separation": None}
 
-    def _batch(self, img_rgb, corners, upright):
-        crops = board.board_crops(img_rgb, corners, upright=upright)
+    def _batch(self, crops):
         return torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
 
     @torch.no_grad()
     def probs(self, img_rgb, corners):
         """(occ_prob (64,), piece_probs (64, 12), warped) for one photo; squares in FEN order (a8 ... h1)."""
         warped = board.warp(img_rgb, corners)
-        x_occ = self._batch(img_rgb, corners, self.occ_upright)
-        x_piece = x_occ if self.piece_upright == self.occ_upright else self._batch(img_rgb, corners, self.piece_upright)
-        occ_prob = self.occ(x_occ).softmax(1)[:, 1].cpu().numpy()
-        piece_probs = self.piece(x_piece).softmax(1).cpu().numpy()      # all 64 squares: needed by the legal decoder
+        crops = {u: board.board_crops(img_rgb, corners, upright=u) for u in {self.occ_upright, self.piece_upright}}
+        occ_prob = self.occ(self._batch(crops[self.occ_upright])).softmax(1)[:, 1].cpu().numpy()
+        piece_probs = self.piece(self._batch(crops[self.piece_upright])).softmax(1).cpu().numpy()  # all 64: legal decoder
+        self.colour_info = {"source": "model", "separation": None}
+        if self.photo_colour:
+            up = crops[True] if True in crops else board.board_crops(img_rgb, corners, upright=True)
+            piece_probs, self.colour_info = colour.recolour(piece_probs, occ_prob, up)
         return occ_prob, piece_probs, warped
 
     def predict(self, img_rgb, corners, legal=False, turn="w"):
@@ -43,7 +47,8 @@ class Recognizer:
         legal=False: each square's top guess on its own (the original behaviour).
         legal=True: the most likely position that obeys the rules of chess (see chesssnap.decode).
         Returns dict: grid (8x8 symbols/None), occ_prob (8x8), piece_prob (8x8, 0 where empty), warped,
-        raw_grid (per-square top guesses), changed (squares the legal decoder overrode), legal_ok.
+        raw_grid (per-square top guesses), changed (squares the legal decoder overrode), legal_ok,
+        colour (where the piece colours came from: the model, or the photo when the model's were impossible).
         """
         occ_prob, piece_probs, warped = self.probs(img_rgb, corners)
         probs = decode.square_probs(occ_prob, piece_probs)
@@ -57,7 +62,8 @@ class Recognizer:
         piece_prob = np.array([piece_probs[i, PIECES.index(grid[i // 8][i % 8])] if grid[i // 8][i % 8] else 0.0
                                for i in range(64)])
         return {"grid": grid, "occ_prob": occ_prob.reshape(8, 8), "piece_prob": piece_prob.reshape(8, 8),
-                "warped": warped, "raw_grid": raw_grid, "changed": changed, "legal_ok": ok}
+                "warped": warped, "raw_grid": raw_grid, "changed": changed, "legal_ok": ok,
+                "colour": dict(self.colour_info)}
 
 
 def colour_split(grid):
