@@ -1,0 +1,235 @@
+# ChessSnap project log
+
+A running record of what was built, why, how it was measured, and what is still open, kept for preparing the course
+evaluation. It is updated with each change. The README describes how to use the code; this log explains the decisions
+and keeps every result in one place, with where it came from.
+
+Last updated: 2026-12-16.
+
+---
+
+## 1. Proposal against what was built
+
+The proposal (`Project Proposal ChessSnap ….pdf`) allowed departures as long as they are acknowledged. Each one is
+listed here with its reason.
+
+| Proposal | What was built | Status | Why it changed |
+|---|---|---|---|
+| User taps 4 corners (stage 1) | Automatic corners, the user confirms with one tap or corrects a corner; tapping all 4 still possible | Done | Tapping 4 points on a phone was slow and error-prone; automatic detection was a stretch goal and worked well enough to become the default |
+| Stretch: automatic corners with Canny + Hough, **or** a YOLO26 keypoint model | Both: classical detector (`chesssnap/detect.py`) and a YOLO11n-pose corner model (`chesssnap/corners.py`), the classical one as fallback | Done | The classical detector is badly wrong on a few photos (17 of 306 ChessReD test photos had 10+ wrong squares in automatic mode); the learned one fixes that |
+| YOLO26 for the stretch goals | YOLO11 (Ultralytics) | Departure | YOLO11's exported output format is known and stable, so the app can decode it with plain onnxruntime. The installed Ultralytics also offers YOLO26; it could be compared later |
+| Rectify and crop each square with a margin above it (stage 2) | Same, plus **upright crops**: each board is turned so the camera side is at the bottom before cropping | Done, improved | ChessReD photos come from all four sides; without turning, ~75% of training crops showed pieces sideways or upside down (see 4.3) |
+| ResNet-18 / MobileNetV3 occupancy CNN (stage 3) | ResNet-18, ImageNet-pretrained | Done | Best of the three backbones tried (see 5.4) |
+| ResNet / EfficientNet piece CNN (stage 4) | ResNet-18, ImageNet-pretrained | Done; being replaced for new sets | Very accurate on ChessReD's set, poor on sets it never saw (see 5.6) |
+| Stretch: one YOLO26 detector for pieces **on the warped board**, compared with stages 3–4 | YOLO11n detector on the **whole photo**; boxes placed on squares through the homography | Training (notebook 07) | The whole photo keeps the pieces' true shape (warping stretches tall pieces); public datasets with boxes are labelled on whole photos |
+| FEN legality check with python-chess (stage 5) | **Legal-board decoding**: picks the most likely position that obeys the rules, instead of only rejecting illegal ones | Done, extended | A rejected board gives the user nothing; choosing the best legal board fixes many single-square errors (see 5.3) |
+| Stockfish best move, app draws board and move | Same, Gradio app, phone layout | Done | — |
+| Few-shot adaptation from photos of the starting position (risk mitigation) | One-photo calibration of both CNNs (`chesssnap/calibrate.py`) | Built, **not yet measured** on real photos | — |
+| Extra data: chesscog synthetic renders | Not used | Dropped | Real photos of other sets (Fenit, Roboflow) were available and closer to the app's use |
+| Own test photos: ~50 photos of 2–3 local sets | 10 AI-generated images of other sets + 1 real wooden-set photo; public real photo sets (Fenit, Roboflow chessvision) used as "never seen" test sets instead | Departure | The project owner is not capturing photos; public sets of other boards and pieces fill the same role |
+| Error analysis by camera angle, lighting, piece type | Per camera phone done (5.3); error kinds per square (empty-as-piece, missed, wrong colour, wrong type) on unseen sets | Partly done | Lighting and angle splits still to do |
+| *(not in proposal)* | Piece colour from the photo (`chesssnap/colour.py`) | Done | The piece CNN learned White/Black from one set and misreads colours on brown/wooden sets |
+| *(not in proposal)* | Board rotation from square colours + recognised piece colours | Done | Automatic corners do not say which corner is a8 |
+
+---
+
+## 2. The pipeline as it is now
+
+1. **Corners.** YOLO11n-pose model finds the 4 board corners (each corner is a 1-class object with 1 keypoint;
+   order-free). If it is not sure of all 4 (score below 0.5), the classical detector runs instead: Canny + Hough line
+   segments → two line families → RANSAC lattice fit → the 8×8 window with the strongest checker pattern. The app shows
+   the grid; the user confirms or taps to fix a corner.
+2. **Rotation.** Which corner is a8: light-square parity (a8 and h1 are light) and where the recognised colours sit.
+3. **Rectification.** Homography, upright 64×128 crops per square (extra height above the square for tall pieces).
+4. **Recognition**, one of:
+   - *Classifiers* (current default): ResNet-18 occupancy, then ResNet-18 12-class piece per occupied square.
+   - *YOLO piece detector* (when `checkpoints/pieces_yolo.onnx` exists): YOLO11n on the whole photo; each box goes
+     to the square under a point 10% of the box height above its bottom edge.
+5. **Colour check.** If the photo's light/dark split of the pieces is clean and disagrees with the model on 3+ pieces
+   (or the model's colours are impossible), the photo's colours win.
+6. **Legal decoding.** Most likely labelling under the rules (one king each, kings apart, no back-rank pawns, ≤8
+   pawns and ≤16 pieces per side, promotions ≤ missing pawns, not both kings in check). Castling rights read from
+   the board; side to move asked, switched automatically if the other king is in check.
+7. **Engine.** FEN → Stockfish → best move drawn on the board.
+
+---
+
+## 3. Data
+
+| Dataset | What | Licence | How it is used |
+|---|---|---|---|
+| ChessReD2K (Masouris & van Gemert) | 2,078 real phone photos with corners, positions and piece boxes, one chess set, 3 phones | see dataset page (data.4tu.nl) | Main train/val/test for everything; official split; test = 306 photos |
+| Fenit (Mendeley Data wpp9xnbcp6) | 491 photos of another board and set, YOLO boxes; corners derived | CC BY 4.0 | Corner model and piece detector training; 80/10/10 split by file-name hash; test = 40 (corners) / 47 (pieces) photos |
+| Roboflow: block/chess-pieces-wrdbb v3 | 628 photos after removing Roboflow's augmented copies | CC BY 4.0 | Piece detector training (90/10) |
+| Roboflow: fhv/chess-pieces-3 v2 | 3,957 photos after de-duplication | CC BY 4.0 | Piece detector training (90/10) |
+| Roboflow: mars-lab-2/getchess v1 | 3,584 photos (stretched to 640² by its author) | CC BY 4.0 | Piece detector training (90/10) |
+| Roboflow: chessvision-nuglh/chess-pieces-exoyp v1 | 114 photos, 1,915 pieces | CC BY 4.0 | **Never trained on**: the unseen test set for piece recognition |
+| Own images | 10 AI-generated images (Gemini) of other sets, hand-labelled FEN + corners; 1 walnut AI image; 1 real wooden-set photo | — | Stress tests for sets the models never saw |
+
+Notes found while preparing data:
+- Fenit's class numbers are not documented; the mapping was inferred from 284 photos whose file names are FEN
+  strings (96–100% agreement per class).
+- ChessReD's piece boxes are [x, y, w, h]: confirmed on Colab, 100% of box bases land on the annotated square.
+- Roboflow exports contain 2–3 augmented copies of each photo (fhv adds black patches and salt-and-pepper noise;
+  block adds 90° turns). Copies were removed and the source photo decides the split, so no photo is on both sides.
+
+Piece-detector training set (built on Colab, 2026-12-16): train 9,188 photos, val 1,196, test_chessred 306,
+test_fenit 47, test_unseen 114.
+
+---
+
+## 4. Approaches tried, in order
+
+### 4.1 Baseline modular pipeline (2026-12-06)
+ChessReD2K loader, crop builder, ResNet-18 / MobileNetV3 / EfficientNet-B0 trained on Colab, tapped corners,
+Stockfish, Gradio app. Jitter training (randomly shifted corners) made the classifiers tolerant of imprecise taps
+(`_jit` models).
+
+### 4.2 Automatic board detection (2026-12-07, refined 2026-12-14/15)
+Classical line + lattice detector. Fixes along the way: fixed k-means seeds so results repeat; sampling each cell's
+brightness at its 4 corners instead of its centre (tall dark pieces hid a rank's pattern and the grid slid one rank:
+worst corner on a walnut photo went 1.19 → 0.11 squares); stop after the first attempt when the board is clear
+(~6 s → ~2 s per photo).
+
+### 4.3 Upright crops (2026-12-07, retrained 2026-12-14/15)
+Finding: crops always extended towards rank 8, so for photos taken from the side or from Black's end the piece lay
+sideways or upside down and the extra strip showed the neighbouring square. Turning each board so the camera is at the
+bottom raised exact boards (ground-truth corners, legal decoding) from 81.7% to 92.8%; almost all of the gain came
+from the piece model.
+
+### 4.4 Legal-board decoding, castling, calibration (2026-12-14)
+See section 2, step 6. One-photo calibration fine-tunes both CNNs on 64 labelled squares from a photo of the starting
+position (following Wölflein & Arandjelović).
+
+### 4.5 Simpler app (2026-12-15)
+Upload → grid drawn → one tap to confirm → best move. The app says when it is unsure of the board instead of silently
+using a doubtful grid.
+
+### 4.6 Learned corner detector (2026-12-16)
+YOLO11n-pose, trained on ChessReD + Fenit (notebook 06, 80 epochs, 53 min on a T4). Classical detector kept as
+fallback. Results in 5.2.
+
+### 4.7 Piece colour from the photo (2026-12-16)
+Problem: on brown/wooden sets the piece CNN read most pieces as White. Approach: per occupied square, the 30th
+percentile of Lab lightness in the middle of the upright crop; Otsu split into lighter (White) and darker (Black).
+Rules tuned so ChessReD and Fenit keep the model's (correct) colours. A first version that only acted on impossible
+colour counts was too narrow; a version acting on any clean split broke 2 ChessReD photos; the final rule needs
+3+ disagreements. Results in 5.5.
+
+### 4.8 YOLO piece detector (2026-12-16, training)
+Finding that motivated it: on sets they never saw, the classifiers mostly get the piece **type** wrong, not the
+colour (5.6). They learned one set's shapes from 64×128 crops. A detector trained on five different sets sees many
+piece designs and the whole piece. Built: data builder (`tools/build_piece_data.py`), decoder and square placement
+(`chesssnap/pieces.py`, checked to match Ultralytics' own output exactly), evaluation on whole boards
+(`tools/eval_pieces.py`), training notebook 07. Results pending (5.6).
+
+---
+
+## 5. Results
+
+### 5.1 Classifier training (validation, ChessReD2K)
+| Model | Val accuracy |
+|---|---|
+| Occupancy ResNet-18, upright (`_up`) | 99.99% (3 epochs) |
+| Piece ResNet-18, upright (`_up`) | 99.15% |
+| Piece ResNet-18, jitter (`_jit`) | 96.9% |
+
+### 5.2 Corner detection (test photos no model saw; error in squares, worst corner per photo)
+| Photos | Detector | All corners within 0.5 sq | Median error | Over 1 sq off or missed | Time |
+|---|---|---|---|---|---|
+| ChessReD test (306) | classical | 97% | 0.09 | 8 | 3.8 s |
+| ChessReD test (306) | YOLO | 100% | 0.02 | 0 | 0.13 s |
+| Fenit test (40, other board) | classical | 82% (10% not found) | 0.13 | 7 | 4.3 s |
+| Fenit test (40, other board) | YOLO | 95% | 0.04 | 1 | 0.11 s |
+
+In the app's automatic mode the YOLO model was sure on 306/306 ChessReD and 39/40 Fenit photos.
+Source: notebook 06 output; `tools/eval_detect.py`.
+
+### 5.3 Whole pipeline on ChessReD2K test (306 photos)
+| Setup | Boards exact | ≤1 mistake | Squares wrong |
+|---|---|---|---|
+| Published end-to-end baseline (Masouris & van Gemert) | 15.26% | — | — |
+| `_jit`, ground-truth corners, top guess per square | 76.8% | 92.8% | 0.59% |
+| `_jit`, ground-truth corners, legal decoding | 81.7% | 94.4% | 0.42% |
+| `_jit`, automatic corners (classical) + rotation, legal | 78.4% | 88.2% | 2.4% |
+| `_up`, ground-truth corners, top guess per square | 89.5% | 97.4% | 0.28% |
+| `_up`, ground-truth corners, legal decoding | **92.8%** | 97.7% | 0.19% |
+| `_up`, automatic corners (classical) + rotation, legal | **87.6%** | 91.5% | 2.3% |
+
+Per phone (`_up`, ground-truth corners, legal): Huawei 91.3%, iPhone 91.3%, Galaxy S8 96%.
+Classical detector found the board in 98.7% of photos. Source: `results/new/eval_test_resnet18_*.json`.
+To do: re-score the automatic rows with the YOLO corner detector.
+
+Caveat for the comparison with the baseline: our models are trained and tested on ChessReD2K (the subset with corner
+labels), and use corners; the baseline predicts from the whole image without corners. Same test photos, different
+input assumptions.
+
+### 5.4 Backbone comparison (30 ChessReD test photos, clean crops, ground-truth corners)
+| Piece backbone | Boards exact | ≤1 mistake | Squares wrong | Time |
+|---|---|---|---|---|
+| ResNet-18 | 73.3% | 93.3% | 0.68% | 0.75 s |
+| MobileNetV3 | 63.3% | 100% | 0.57% | 0.69 s |
+| EfficientNet-B0 | 70.0% | 96.7% | 0.52% | 0.80 s |
+
+Small sample (30 photos): differences are a few boards. ResNet-18 was kept. Source: `results/eval_test_*.json`.
+
+### 5.5 Piece colour from the photo
+13 photos with known colours, 332 pieces (walnut image, wooden-set photo, 5 Fenit, 6 bundled ChessReD): colour
+errors 21 → 1. Wooden-set photo: 7 of 37 → 0. ChessReD and Fenit photos keep the model's colours.
+Source: scratch evaluation script, numbers recorded in the README.
+
+### 5.6 Sets the classifiers never saw
+| Test | Result |
+|---|---|
+| 10 AI-generated images of other sets, tapped corners, `_jit` | 0% boards exact, 43% squares wrong (27 of 64) |
+| Fenit samples, true corners, current classifiers | colours almost always right; starting position: 10–11 of 32 pieces wrong type |
+| Roboflow chessvision (unseen), 106 photos scored (8 skipped: board not found), `_up` + colour fix | 9.5 squares wrong per photo, 0% photos fully right; ~6 wrong type, ~1 wrong colour; 2.6 s per photo |
+| Same, after legal decoding and best board turn ("app" mode) | 9.1 squares wrong per photo |
+
+Piece detector training in progress (notebook 07, T4, ~2.5 min per epoch; the 2 CPU cores preparing images are the bottleneck). Validation (same sets as training, so optimistic): epoch 1 mAP50 0.61 / mAP50-95 0.40; epoch 4 0.86 / 0.63; epoch 9 0.91 / 0.68, precision 0.87, recall 0.82.
+
+**YOLO piece detector: results pending** (notebook 07 steps 5–6). To fill in: mAP on the three test sets, then
+wrong squares per photo against the classifiers on test_unseen, test_fenit and test_chessred.
+
+---
+
+## 6. What fails and why (for the discussion section)
+
+- **New chess sets** are the main weakness of the classifier approach: trained on one set, they confuse piece
+  types on others. Colour errors were fixed with a photo-based rule; type errors need more varied training data,
+  hence the detector.
+- **Grid off by one square** (classical detector) was the main cause of automatic-mode failures on ChessReD; the
+  learned corner detector removes most of these.
+- **Low side views**: neighbouring pieces enter each crop; the colour rule stays off there (separation 0.68–0.88 on
+  some Fenit photos).
+- **Rotation**: when square contrast is weak, the a8 corner can be wrong; the app offers *Turn it*.
+
+---
+
+## 7. Engineering problems met
+
+- Mendeley Data (Fenit) sits behind a bot check, so scripts could not download it. The download links were resolved
+  once in a normal browser into a manifest of direct S3 links with SHA-256 hashes (`tools/fenit_manifest.tsv`);
+  `tools/fetch_fenit.py` downloads and checks every file.
+- ChessReD's server (data.4tu.nl) is often busy: the notebooks retry with back-off, validate the files, and cache the
+  4.7 GB photos zip on Google Drive.
+- Colab disconnects and GPU limits: training runs are saved on Drive and resume from the last epoch; a second Google
+  account was used through a shared Drive folder when the GPU quota ran out.
+- The app runs the YOLO models through onnxruntime only, so the training library is not needed to run the app.
+
+---
+
+## 8. Open items before the evaluation
+
+- [ ] Piece detector: finish training, fill 5.6, decide whether it replaces the classifiers in the app
+- [ ] Re-score the full pipeline (5.3 automatic rows) with the YOLO corner detector, and with the piece detector
+- [ ] Measure one-photo calibration on a set it never saw (built, never measured)
+- [ ] Error analysis by camera angle and lighting (proposal objective 4)
+- [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
+- [ ] Hugging Face Space deployment; report
+
+---
+
+## 9. Changelog of this log
+- 2026-12-16: training progress of the piece detector (epochs 1-9).
+- 2026-12-16: created, covering the work from 2026-12-06 to the start of piece-detector training.
