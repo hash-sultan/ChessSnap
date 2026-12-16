@@ -51,6 +51,38 @@ walnut-board photo that fix took the worst corner from 1.19 to 0.11 squares; the
 (`detect.STRONG_CHECKER`): about 2 s per photo instead of 6 on the bundled examples, same corners. The test-split
 numbers below predate both changes; re-run `tools/eval_detect.py` on ChessReD to refresh them.
 
+## Learned corner detector (departure from the proposal)
+The proposal planned classical detection only. It is right on most photos, but when it is wrong it is badly wrong:
+on the ChessReD test split 17 of 306 photos ended up with 10 or more wrong squares in automatic mode, and on a Fenit
+photo the grid slid by 1.4 squares. So the app now tries a small learned detector first (`chesssnap/corners.py`):
+a YOLO11n pose model that treats each board corner as an object of one class with one keypoint, the corner itself.
+The four corners look alike, so the model is not asked which is which; the app orders them and works out the
+rotation as before. The model runs from `checkpoints/corners_yolo.onnx` through onnxruntime. The app uses it when
+all 4 corners are confident (`corners.SURE`), otherwise the classical detector, and shows "not sure" when neither is
+convincing. Without the file the app behaves as before.
+
+Training data: ChessReD2K's 2,078 corner-labelled photos (its own split) and Fenit's 491 photos of a different board
+(Mendeley Data wpp9xnbcp6, CC BY 4.0, downloaded and hash-checked by `tools/fetch_fenit.py`). Train it with
+`notebooks/06_corner_yolo_colab.ipynb` (T4 GPU, about an hour). Compare the detectors on the test photos:
+```
+python tools/build_corner_data.py --chessred data/chessred --fenit data/external/fenit --out data/corner_yolo
+python tools/eval_detect.py --corner-set data/corner_yolo --source fenit --method lines   # or model, auto
+```
+Ultralytics, used for training only, is AGPL-3.0 licensed.
+
+Test photos the model never saw (notebook 06; errors in squares, worst corner per photo):
+
+| Photos | Detector | Every corner within 0.5 sq | Median error | Over 1 sq off or missed | Time per photo |
+|---|---|---|---|---|---|
+| ChessReD test (306) | lines | 97% | 0.09 | 8 | 3.8 s |
+| ChessReD test (306) | **model** | **100%** | **0.02** | **0** | 0.13 s |
+| Fenit test (40, another board) | lines | 82% (10% not found) | 0.13 | 7 | 4.3 s |
+| Fenit test (40, another board) | **model** | **95%** | **0.04** | **1** | 0.11 s |
+
+As the app uses it (`--method auto`), the model was sure on all 306 ChessReD photos and 39 of 40 Fenit photos;
+results equal the model row. On the 6 bundled photos the median error drops from 0.10 to 0.03 squares (CPU,
+0.04 s per photo instead of 2 s). Trained 80 epochs (53 min on a T4) on 1,792 photos, validated on 376.
+
 ## Upright crops (retrain needed)
 ChessReD photos are taken from all four sides of the board, but crops used to always extend towards rank 8. In ~75% of
 the training crops the pieces therefore lay sideways or upside-down, and the extra strip above the square showed the
@@ -125,5 +157,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] Automatic board detection, upright crops, legal-board decoding, castling rights, rotation by square colour
 - [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
 - [x] Upright retrain (notebook 04) and its evaluation
+- [x] Learned corner detector (notebook 06): beats the line detector on ChessReD and Fenit test photos
 - [ ] Real photos of 2-3 other chess sets, with and without calibration
 - [ ] HF Space deployment, report
