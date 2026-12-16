@@ -15,7 +15,8 @@ python app/app.py
 ```
 Stockfish: set `STOCKFISH_PATH`, place the binary at `engines/stockfish.exe`, or on Linux `apt install stockfish`.
 Models: copy `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt` (notebook 04; the best pair) into `checkpoints/`.
-The app picks each model separately: `_up`, then `_jit`, then the clean one.
+The app picks each model separately: `_up`, then `_jit`, then the clean one. With `pieces_yolo.onnx` (notebook 07)
+also in `checkpoints/`, the app recognises pieces with the YOLO detector instead (recommended; see below).
 
 ## Using the app
 1. Upload or take a photo. The board is found automatically and the green grid is drawn on the photo.
@@ -134,6 +135,20 @@ python tools/build_piece_data.py --roboflow data/external/roboflow --out data/pi
 python tools/eval_pieces.py --data data/piece_yolo --split test_unseen      # or test_fenit, test_chessred
 ```
 
+Results (notebook 07: 60 epochs, 2.4 h on a T4). Wrong squares per photo after legal decoding, corners from the corner
+detector; the board turn is not counted (best of 4 turns, as *Turn it* fixes it). Photos are skipped when no board is
+found or under 80% of the labelled pieces fall on it.
+
+| Test set | Classifiers | **Detector** | Photos fully right (classifiers → detector) |
+|---|---|---|---|
+| chessvision, a set no model trained on (106 photos) | 9.13 | **4.75** | 0% → 16% |
+| Fenit test (35 photos; the detector trained on other photos of this set) | 6.29 | **0.66** | 11% → 66% |
+| ChessReD test (306 photos) | 0.25 | **0.21** | 88% → 92% |
+
+On the unseen set wrong piece types drop from 6.1 to 2.2 per photo; most remaining errors are missed pieces and
+bishop/queen confusions (detection mAP50 there 0.74, against 0.998 on ChessReD and 0.98 on Fenit). The detector takes
+0.13 s per photo on a CPU. Details: `docs/PROJECT_LOG.md`, section 5.7.
+
 ## Legal-board decoding
 Taking each square's top guess on its own can produce boards no game can reach (two white kings, a pawn on rank 1,
 nine pawns). `chesssnap/decode.py` instead picks the most likely labelling (highest summed log-probability over the
@@ -200,6 +215,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
 - [x] Upright retrain (notebook 04) and its evaluation
 - [x] Learned corner detector (notebook 06): beats the line detector on ChessReD and Fenit test photos
-- [ ] YOLO piece detector (notebook 07): train, then compare with the classifiers on the three test sets
+- [x] YOLO piece detector (notebook 07): beats the classifiers on all three test sets; the app's default
 - [ ] Real photos of 2-3 other chess sets, with and without calibration
 - [ ] HF Space deployment, report

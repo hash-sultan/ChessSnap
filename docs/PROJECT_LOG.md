@@ -21,7 +21,7 @@ listed here with its reason.
 | Rectify and crop each square with a margin above it (stage 2) | Same, plus **upright crops**: each board is turned so the camera side is at the bottom before cropping | Done, improved | ChessReD photos come from all four sides; without turning, ~75% of training crops showed pieces sideways or upside down (see 4.3) |
 | ResNet-18 / MobileNetV3 occupancy CNN (stage 3) | ResNet-18, ImageNet-pretrained | Done | Best of the three backbones tried (see 5.4) |
 | ResNet / EfficientNet piece CNN (stage 4) | ResNet-18, ImageNet-pretrained | Done; being replaced for new sets | Very accurate on ChessReD's set, poor on sets it never saw (see 5.6) |
-| Stretch: one YOLO26 detector for pieces **on the warped board**, compared with stages 3–4 | YOLO11n detector on the **whole photo**; boxes placed on squares through the homography | Training (notebook 07) | The whole photo keeps the pieces' true shape (warping stretches tall pieces); public datasets with boxes are labelled on whole photos |
+| Stretch: one YOLO26 detector for pieces **on the warped board**, compared with stages 3–4 | YOLO11n detector on the **whole photo**; boxes placed on squares through the homography | Done: now the app's default | The whole photo keeps the pieces' true shape (warping stretches tall pieces); public datasets with boxes are labelled on whole photos |
 | FEN legality check with python-chess (stage 5) | **Legal-board decoding**: picks the most likely position that obeys the rules, instead of only rejecting illegal ones | Done, extended | A rejected board gives the user nothing; choosing the best legal board fixes many single-square errors (see 5.3) |
 | Stockfish best move, app draws board and move | Same, Gradio app, phone layout | Done | — |
 | Few-shot adaptation from photos of the starting position (risk mitigation) | One-photo calibration of both CNNs (`chesssnap/calibrate.py`) | Built, **not yet measured** on real photos | — |
@@ -121,7 +121,7 @@ Finding that motivated it: on sets they never saw, the classifiers mostly get th
 colour (5.6). They learned one set's shapes from 64×128 crops. A detector trained on five different sets sees many
 piece designs and the whole piece. Built: data builder (`tools/build_piece_data.py`), decoder and square placement
 (`chesssnap/pieces.py`, checked to match Ultralytics' own output exactly), evaluation on whole boards
-(`tools/eval_pieces.py`), training notebook 07. Results pending (5.6).
+(`tools/eval_pieces.py`), training notebook 07. Trained 60 epochs (2.4 h on a T4). It beats the classifiers on every test set, most on sets the classifiers never saw (5.7), so the app now uses it whenever `checkpoints/pieces_yolo.onnx` is present.
 
 ---
 
@@ -186,15 +186,55 @@ Source: scratch evaluation script, numbers recorded in the README.
 | Roboflow chessvision (unseen), 106 photos scored (8 skipped: board not found), `_up` + colour fix | 9.5 squares wrong per photo, 0% photos fully right; ~6 wrong type, ~1 wrong colour; 2.6 s per photo |
 | Same, after legal decoding and best board turn ("app" mode) | 9.1 squares wrong per photo |
 
-Piece detector training in progress (notebook 07, T4, ~2.5 min per epoch; the 2 CPU cores preparing images are the bottleneck). Validation (same sets as training, so optimistic): epoch 1 mAP50 0.61 / mAP50-95 0.40; epoch 4 0.86 / 0.63; epoch 9 0.91 / 0.68, precision 0.87, recall 0.82.
+### 5.7 YOLO piece detector (notebook 07)
+Training: YOLO11n from COCO weights, 640 px, 60 epochs, 2.4 h on a T4 (about 2.5 min per epoch; Colab's 2 CPU cores
+preparing images were the bottleneck). Did not stop early. Validation (photos from the training sets): mAP50 0.966,
+mAP50-95 0.768, precision 0.956, recall 0.919; weakest class queens (Q 0.951, q 0.939 mAP50).
 
-**YOLO piece detector: results pending** (notebook 07 steps 5–6). To fill in: mAP on the three test sets, then
-wrong squares per photo against the classifiers on test_unseen, test_fenit and test_chessred.
+Detection scores per test set (Ultralytics val):
+
+| Test set | mAP50 | mAP50-95 | Precision | Recall |
+|---|---|---|---|---|
+| ChessReD test (306 photos, set seen in training) | 0.998 | 0.868 | 0.994 | 0.991 |
+| Fenit test (47, set seen in training) | 0.978 | 0.804 | 0.948 | 0.934 |
+| chessvision (114, **set never seen**) | 0.736 | 0.555 | 0.715 | 0.752 |
+
+On the never-seen set: bishops have high recall but low precision (B 0.44, b 0.44: other pieces called bishops),
+queens are weak (0.68 / 0.63 mAP50), about a quarter of pawns missed. White and black versions of each piece score
+alike, so the errors are about shape, not colour.
+
+Whole boards, against the classifiers (`tools/eval_pieces.py`; corners from the corner detector as in the app; photos
+skipped when no board is found or under 80% of labelled pieces fall on it). "Squares" is the raw per-square answer;
+"app" adds legal decoding and the app's board turn, and then counts the best of the 4 turns (a wrong turn is one press
+of *Turn it*), so it does not count turn mistakes.
+
+| Test set | Method | Wrong squares per photo (squares / app) | Photos fully right (squares / app) | Wrong type (app) | Wrong colour (app) | Missed (app) | Time per photo |
+|---|---|---|---|---|---|---|---|
+| chessvision, never seen (106 scored, 8 skipped) | classifiers | 9.44 / 9.13 | 0% / 0% | 6.09 | 1.08 | 1.15 | 0.64 s* |
+| | **detector** | **4.65 / 4.75** | **15% / 16%** | 2.20 | 0.54 | 1.76 | 0.30 s* |
+| Fenit test (35 scored, 12 skipped) | classifiers | 6.89 / 6.29 | 0% / 11% | 5.34 | 0.43 | 0.34 | |
+| | **detector** | **0.60 / 0.66** | **66% / 66%** | 0.17 | 0.00 | 0.46 | |
+| ChessReD test (306 scored) | classifiers | 0.36 / 0.25 | 82% / 88% | 0.18 | 0.04 | 0.02 | |
+| | **detector** | **0.18 / 0.21** | **91% / 92%** | 0.02 | 0.05 | 0.14 | |
+
+\* Colab, classifiers on its GPU and detector on its CPU. On the project PC (CPU only) the detector takes 0.13 s per
+photo and the classifiers about 2.6 s; the detector's chessvision numbers were reproduced exactly there.
+
+Reading: wrong piece types, the classifiers' main failure, drop from 6.1 to 2.2 per photo on the never-seen set and
+almost vanish on Fenit (5.3 → 0.2). Note: on Fenit the detector trained on other photos of the same set, the
+classifiers did not, so the never-seen chessvision row is the fair comparison. The detector's remaining errors are mostly missed pieces, and legal decoding
+slightly increases them (1.23 → 1.76 on chessvision): it empties squares whose detection is weak when the rules need a
+change. Source: notebook 07 output, `MyDrive/chesssnap/results/pieces_*.txt`.
 
 ---
 
 ## 6. What fails and why (for the discussion section)
 
+- **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
+  legal decoding sometimes empties a weakly detected square. The occupancy given to squares without a detection
+  (`pieces.EMPTY_OCC`) and the score threshold could be tuned.
+- **Skipped Fenit photos**: 12 of 47 Fenit test photos were skipped (board not found, or under 80% of the labelled
+  pieces placed on it), many of them low side views; worth inspecting.
 - **New chess sets** are the main weakness of the classifier approach: trained on one set, they confuse piece
   types on others. Colour errors were fixed with a photo-based rule; type errors need more varied training data,
   hence the detector.
@@ -221,7 +261,9 @@ wrong squares per photo against the classifiers on test_unseen, test_fenit and t
 
 ## 8. Open items before the evaluation
 
-- [ ] Piece detector: finish training, fill 5.6, decide whether it replaces the classifiers in the app
+- [x] Piece detector: trained and compared (5.7); now the app's default
+- [ ] Inspect the 12 skipped Fenit test photos; try tuning `pieces.EMPTY_OCC` / `MIN_SCORE` against missed pieces
+- [ ] Calibration now tunes only the classifiers; decide what it means with the detector
 - [ ] Re-score the full pipeline (5.3 automatic rows) with the YOLO corner detector, and with the piece detector
 - [ ] Measure one-photo calibration on a set it never saw (built, never measured)
 - [ ] Error analysis by camera angle and lighting (proposal objective 4)
@@ -231,5 +273,6 @@ wrong squares per photo against the classifiers on test_unseen, test_fenit and t
 ---
 
 ## 9. Changelog of this log
+- 2026-12-16: piece detector results (5.7); detector becomes the app's default.
 - 2026-12-16: training progress of the piece detector (epochs 1-9).
 - 2026-12-16: created, covering the work from 2026-12-06 to the start of piece-detector training.
