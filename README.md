@@ -92,6 +92,19 @@ so the camera is at the bottom. Build crops with `tools/build_crops.py --upright
 `notebooks/04_upright_retrain_colab.ipynb`. Checkpoints record their crop style (`upright` key), so old checkpoints
 keep working unchanged; the app prefers `*_up.pt`, then `*_jit.pt`, then the clean ones.
 
+## Piece colour from the photo
+The piece model learned White and Black from ChessReD's one cream-and-black plastic set, and misreads colours on other
+sets: 13 of 31 pieces on a walnut set (it read 28 as White), 7 of 37 on a real photo of a wooden set.
+`chesssnap/colour.py` measures each occupied square's brightness in the photo (30th percentile of lightness in the
+middle of its upright crop) and splits the pieces into a lighter and a darker group (Otsu); lighter = White. The
+photo's colours replace the model's when the split is clean (separation >= 0.9) and the two disagree on 3 or more
+pieces, or when the model's colours are impossible (over 16 pieces on one side) and the split is fairly clean (>= 0.8).
+The piece type still comes from the model. The app notes in *Details* when the colours came from the photo.
+
+On 13 photos with known colours (332 pieces: the walnut image, the wooden-set photo, 5 Fenit and the 6 bundled ChessReD
+photos) colour errors drop from 21 to 1; the ChessReD and Fenit photos keep the model's colours, which were right. Low
+side views (some Fenit photos, separation 0.68-0.88) keep the model's colours: neighbouring pieces get into the crop.
+
 ## Legal-board decoding
 Taking each square's top guess on its own can produce boards no game can reach (two white kings, a pawn on rank 1,
 nine pawns). `chesssnap/decode.py` instead picks the most likely labelling (highest summed log-probability over the
