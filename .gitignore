@@ -25,3 +25,6 @@ data/external/
 
 # built corner-detector training set (tools/build_corner_data.py)
 data/corner_yolo/
+
+# built piece-detector training set (tools/build_piece_data.py)
+data/piece_yolo*/
