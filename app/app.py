@@ -18,6 +18,7 @@ import numpy as np
 from chesssnap import board as B
 from chesssnap import calibrate as CAL
 from chesssnap import corners as CORNERS
+from chesssnap import pieces as PIECES
 from chesssnap import decode, engine, ui
 from chesssnap.pipeline import Recognizer, analyse_rotations
 
@@ -29,12 +30,14 @@ PIECE_NAMES = {None: "empty", "P": "white pawn", "N": "white knight", "B": "whit
                "b": "black bishop", "r": "black rook", "q": "black queen", "k": "black king"}
 SQUARES = [B.square_name(r, c) for r in range(8) for c in range(8)]
 
-_rec = None
+_rec = None          # what reads the pieces now: the detector, the classifiers, or classifiers adapted to a set
+_classifier = None
 
 
-def get_recognizer():
-    global _rec
-    if _rec is None:
+def get_classifier():
+    """The per-square classifiers (also what "Adapt the models" fine-tunes)."""
+    global _classifier
+    if _classifier is None:
         # per net: upright-crop models (notebook 04), then jitter-trained, then clean-trained
         def pick(name):
             return next((p for t in ("_up", "_jit", "") if (p := CKPT / f"{name}{t}.pt").exists()), CKPT / f"{name}.pt")
@@ -42,7 +45,22 @@ def get_recognizer():
         if not (occ.exists() and piece.exists()):
             raise gr.Error("Model files not found in ./checkpoints (see README).")
         print("Loading models:", occ.name, piece.name)
-        _rec = Recognizer(occ, piece)
+        _classifier = Recognizer(occ, piece)
+    return _classifier
+
+
+def default_recognizer():
+    """The YOLO piece detector (checkpoints/pieces_yolo.onnx, notebook 07) when present, else the classifiers."""
+    if PIECES.available():
+        print("Loading piece detector:", PIECES.MODEL.name)
+        return PIECES.PieceDetector()
+    return get_classifier()
+
+
+def get_recognizer():
+    global _rec
+    if _rec is None:
+        _rec = default_recognizer()
     return _rec
 
 
@@ -195,11 +213,10 @@ def on_calibrate(photo, pts, progress=gr.Progress()):
     global _rec
     if photo is None or len(pts) != 4:
         raise gr.Error("Upload a photo of your set in the starting position and check its corners first.")
-    base = get_recognizer()
-    base = getattr(base, "base", base)          # always adapt from the original models
+    current = get_recognizer()
     progress(0, desc="Adapting to your chess set (about a minute)")
-    new = CAL.calibrate(base, photo, B.order_corners(pts))
-    new.base = base
+    new = CAL.calibrate(get_classifier(), photo, B.order_corners(pts))   # always adapt from the original classifiers
+    new.base = getattr(current, "base", current)                         # "Back to the original models" returns here
     _rec = new
     return "Adapted to this chess set. Now upload a photo of a game position."
 

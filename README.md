@@ -105,6 +105,35 @@ On 13 photos with known colours (332 pieces: the walnut image, the wooden-set ph
 photos) colour errors drop from 21 to 1; the ChessReD and Fenit photos keep the model's colours, which were right. Low
 side views (some Fenit photos, separation 0.68-0.88) keep the model's colours: neighbouring pieces get into the crop.
 
+## YOLO piece detector (departure from the proposal)
+The proposal classified each square's crop (occupancy, then one of 12 pieces), and those classifiers learned only
+ChessReD's one chess set. On a set they never saw they mostly mistake piece types: on 106 photos of the unseen
+Roboflow chessvision set they get 9.5 squares wrong per photo (about 6 wrong types, 1 wrong colour), and no photo
+fully right. `chesssnap/pieces.py` instead runs a YOLO11n detector on the whole photo: it finds every piece with a box
+and one of the 12 classes, and each box is placed on the square under its base (a point just above the bottom of the
+box, projected through the board's homography), so a tall piece leaning into the square behind still counts on its
+own square. The output has the same form as the classifiers' (per-square occupancy and piece probabilities), so the
+board turn, the photo colour check and the legal decoding work unchanged. The model runs from
+`checkpoints/pieces_yolo.onnx` through onnxruntime (0.12 s per photo on a CPU instead of 2.5 s); without the file the
+app uses the classifiers, and one-photo calibration still tunes the classifiers.
+
+Training data, all with piece boxes (built by `tools/build_piece_data.py`):
+- ChessReD2K, its own train/val/test split;
+- Fenit, its 12 classes mapped from its FEN file names, in the same 80/10/10 split as the corner detector;
+- three Roboflow Universe sets, all CC BY 4.0: [block/chess-pieces-wrdbb v3](https://universe.roboflow.com/block/chess-pieces-wrdbb/dataset/3),
+  [fhv/chess-pieces-3 v2](https://universe.roboflow.com/fhv/chess-pieces-3/dataset/2),
+  [mars-lab-2/getchess v1](https://universe.roboflow.com/mars-lab-2/getchess/dataset/1). Roboflow's augmented
+  copies of a photo are dropped and the source photo decides the 90/10 split.
+- Kept out of training: [chessvision-nuglh/chess-pieces-exoyp v1](https://universe.roboflow.com/chessvision-nuglh/chess-pieces-exoyp/dataset/1)
+  (CC BY 4.0), the unseen test set.
+
+Train with `notebooks/07_piece_yolo_colab.ipynb` (T4 GPU). Compare on whole boards, with corners from the corner
+detector as in the app:
+```
+python tools/build_piece_data.py --roboflow data/external/roboflow --out data/piece_yolo
+python tools/eval_pieces.py --data data/piece_yolo --split test_unseen      # or test_fenit, test_chessred
+```
+
 ## Legal-board decoding
 Taking each square's top guess on its own can produce boards no game can reach (two white kings, a pawn on rank 1,
 nine pawns). `chesssnap/decode.py` instead picks the most likely labelling (highest summed log-probability over the
@@ -171,5 +200,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] Pipeline evaluation on the full test split, corner-noise sweep, backbone comparison
 - [x] Upright retrain (notebook 04) and its evaluation
 - [x] Learned corner detector (notebook 06): beats the line detector on ChessReD and Fenit test photos
+- [ ] YOLO piece detector (notebook 07): train, then compare with the classifiers on the three test sets
 - [ ] Real photos of 2-3 other chess sets, with and without calibration
 - [ ] HF Space deployment, report
