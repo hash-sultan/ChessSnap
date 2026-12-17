@@ -225,6 +225,39 @@ rotation, which the app lets you fix by tapping a corner or with *Turn it*. It t
 Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models): 0% boards, 43% squares wrong
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
 
+## Where the app fails (ChessReD test, 306 photos)
+The app as it is now (93.1% boards exactly right), split by features measured from each photo with
+`tools/error_analysis.py` (notebook 08 step 4); each feature cut into thirds of the photos.
+
+| Camera elevation (thirds of the photos) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, 20–38° | 88.2% | 0.22 |
+| middle, 38–43° | 94.1% | 0.61 |
+| high, 43–67° | **97.1%** | 0.04 |
+
+| Uneven light (spread of the empty light squares' lightness) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, ≤ 1.0 | **98.0%** | 0.36 |
+| middle, 1.0–2.6 | 91.2% | 0.22 |
+| high, 2.6–31.1 (shadows) | 90.2% | 0.28 |
+
+| Overexposure (% of board clipped) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, ≤ 0.02% | 93.3% | 0.14 |
+| middle, 0.02–0.29% | 95.0% | 0.06 |
+| high, 0.29–6.8% | 91.2% | 0.66 |
+
+| Phone | Boards exactly right | Wrong squares per photo | Median elevation |
+|---|---|---|---|
+| Apple iPhone 12 | 91.3% | 0.65 | 36° |
+| Huawei P40 pro | 92.2% | 0.17 | 44° |
+| Samsung Galaxy S8 | 96.0% | 0.04 | 41° |
+
+Low camera angles and shadows measurably cost boards (Fisher exact test, lowest vs highest third: p = 0.03 each);
+brightness, overexposure and the phone show no reliable effect (the iPhone photos are also the lowest-angle ones).
+Most of the 88 wrong squares are pieces **missed**, above all pawns (25), which are small and often hidden behind
+other pieces; type confusions are rare (recall per piece 97.3–99.3%). Details: `docs/PROJECT_LOG.md`, section 5.9.
+
 ## Side to move
 A photo does not show whose move it is, so the app asks. If the other king is already in check, only that side can be
 to move, and the app switches to it and says so (`decode.side_to_move`).

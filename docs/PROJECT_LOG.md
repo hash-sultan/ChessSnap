@@ -27,7 +27,7 @@ listed here with its reason.
 | Few-shot adaptation from photos of the starting position (risk mitigation) | One-photo calibration of both CNNs (`chesssnap/calibrate.py`) | Built, measured, **removed from the app**: it does not help (5.8) | — |
 | Extra data: chesscog synthetic renders | Not used | Dropped | Real photos of other sets (Fenit, Roboflow) were available and closer to the app's use |
 | Own test photos: ~50 photos of 2–3 local sets | 10 AI-generated images of other sets + 1 real wooden-set photo; public real photo sets (Fenit, Roboflow chessvision) used as "never seen" test sets instead | Departure | The project owner is not capturing photos; public sets of other boards and pieces fill the same role |
-| Error analysis by camera angle, lighting, piece type | Per camera phone done (5.3); error kinds per square (empty-as-piece, missed, wrong colour, wrong type) on unseen sets | Partly done | Lighting and angle splits still to do |
+| Error analysis by camera angle, lighting, piece type | By camera elevation, brightness, overexposure, uneven light, phone and piece type (5.9); error kinds per square on unseen sets (5.7) | Done | Lighting measured from the photos themselves (ChessReD has no lighting labels) |
 | *(not in proposal)* | Piece colour from the photo (`chesssnap/colour.py`) | Done; classifiers only | The piece CNN learned White/Black from one set and misreads colours on brown/wooden sets. Off with the detector, whose colours are reliable: there it cost boards (5.7.2) |
 | *(not in proposal)* | Board rotation from square colours + recognised piece colours | Done | Automatic corners do not say which corner is a8 |
 
@@ -325,6 +325,58 @@ Limit: one calibration photo per set (the only exact starting positions in both 
 
 ---
 
+### 5.9 Error analysis: camera angle, lighting, phone, piece type (2026-12-17)
+Proposal objective 4. The app as it is now (corner model, piece detector, colour check off; 93.1%) on the 306
+ChessReD test photos, split by features measured from each photo (`tools/error_analysis.py`, notebook 08 step 4):
+camera elevation from an affine fit of the labelled corners (90° = straight down); board brightness (median Lab L);
+overexposure (share of board pixels clipped at 250+ in all channels); uneven light (standard deviation of the empty
+light squares' lightness, i.e. shadows). Each feature is cut into thirds of the photos (about 102 each).
+
+| Camera elevation (thirds of the photos) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, 20–38° | 88.2% | 0.22 |
+| middle, 38–43° | 94.1% | 0.61 |
+| high, 43–67° | **97.1%** | 0.04 |
+
+| Uneven light (spread of the empty light squares' lightness) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, ≤ 1.0 | **98.0%** | 0.36 |
+| middle, 1.0–2.6 | 91.2% | 0.22 |
+| high, 2.6–31.1 (shadows) | 90.2% | 0.28 |
+
+| Overexposure (% of board clipped) | Boards exactly right | Wrong squares per photo |
+|---|---|---|
+| low, ≤ 0.02% | 93.3% | 0.14 |
+| middle, 0.02–0.29% | 95.0% | 0.06 |
+| high, 0.29–6.8% | 91.2% | 0.66 |
+
+| Phone | Boards exactly right | Wrong squares per photo | Median elevation |
+|---|---|---|---|
+| Apple iPhone 12 | 91.3% | 0.65 | 36° |
+| Huawei P40 pro | 92.2% | 0.17 | 44° |
+| Samsung Galaxy S8 | 96.0% | 0.04 | 41° |
+
+Brightness itself made no clear difference (93.4% / 89.9% / 96.0% from dark to bright).
+
+Is it more than chance? Two-sided Fisher exact test on failed boards, lowest against highest third: elevation
+12 vs 3 failed, p = 0.03; uneven light 2 vs 10 failed, p = 0.03; overexposure (middle vs high) p = 0.41; iPhone vs
+Galaxy S8 p = 0.25. So **low camera angles and shadows** measurably cost boards; overexposure and the phone do not
+show a reliable effect (and the phones differ in angle: the iPhone photos are the lowest, median 36°). With about six
+comparisons, p = 0.03 is suggestive rather than conclusive. Rank correlations with wrong squares are small
+(|ρ| ≤ 0.23) because 93% of photos have no error at all.
+
+"Wrong squares per photo" does not follow the same order, because a few photos with many wrong squares (wrong board
+turn or a shifted grid: 1% of photos) dominate the mean; "boards exactly right" is the steadier measure here.
+
+**Piece types**: 88 wrong squares in all. Most are **pieces missed** (read as empty): black pawns 16, white pawns 9,
+black bishop 5, then single pieces of each kind; 19 are empty squares read as a piece (7 as a black pawn). Type
+confusions are rare. Recall per piece 97.3% (black bishop) to 99.3%. Pawns are the smallest pieces and the most
+often hidden behind others, which fits low camera angles costing boards.
+
+Source: `MyDrive/chesssnap/results/error_analysis.md` / `.csv`, `eval_test_detector_app_legal_now.json`.
+
+---
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
@@ -363,13 +415,14 @@ Limit: one calibration photo per set (the only exact starting positions in both 
 - [x] Re-score the full pipeline with the YOLO corner detector and the piece detector (5.3: 93.1% fully automatic)
 - [x] Calibration measured (5.8): it hurts on chessvision and Fenit
 - [x] Calibration removed from the app (code, tests and measurements kept)
-- [ ] Error analysis by camera angle and lighting (proposal objective 4)
+- [x] Error analysis by camera angle, lighting, phone and piece type (5.9)
 - [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
 - [ ] Hugging Face Space deployment; report
 
 ---
 
 ## 9. Changelog of this log
+- 2026-12-17: error analysis (5.9).
 - 2026-12-17: calibration on chessvision and Fenit (5.8); removed from the app.
 - 2026-12-17: full-pipeline re-score (5.3); photo colour check off for the detector (5.7.2).
 - 2026-12-17: app test findings and the occupancy fix (5.7.1).
