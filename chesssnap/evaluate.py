@@ -122,6 +122,7 @@ def main():
     ap.add_argument("--own", help="evaluate your own labelled photos in this folder (labels.csv) instead of ChessReD")
     ap.add_argument("--auto", action="store_true", help="same as --corners lines (kept for older commands)")
     ap.add_argument("--corners", choices=["gt", "lines", "app"], help="where the corners come from (default gt)")
+    ap.add_argument("--detector", help="piece detector ONNX file (default: <ckpt>/pieces_yolo.onnx)")
     ap.add_argument("--pieces", default="classifier", choices=["classifier", "detector"],
                     help="per-square classifiers, or the YOLO piece detector (checkpoints/pieces_yolo.onnx)")
     ap.add_argument("--legal", action="store_true", help="decode the most likely legal position (chesssnap.decode)")
@@ -134,7 +135,7 @@ def main():
         recs = [r for r in chessred.load_records(a.root, a.split) if r["path"].exists()][: a.max_images]
     if a.pieces == "detector":
         from .pieces import PieceDetector
-        rec = PieceDetector(Path(a.ckpt) / "pieces_yolo.onnx")
+        rec = PieceDetector(a.detector or Path(a.ckpt) / "pieces_yolo.onnx")
     else:
         rec = Recognizer(Path(a.ckpt) / f"occupancy_resnet18{a.tag if a.occ_tag is None else a.occ_tag}.pt", Path(a.ckpt) / f"piece_{a.piece_backbone}{a.tag}.pt")
     mode = a.corners or ("lines" if a.auto else "gt")

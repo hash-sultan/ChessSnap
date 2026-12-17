@@ -377,13 +377,23 @@ Source: `MyDrive/chesssnap/results/error_analysis.md` / `.csv`, `eval_test_detec
 
 ---
 
+### 5.10 YOLO26 against YOLO11 (2026-12-17, training pending)
+The proposal named YOLO26; the piece detector is YOLO11n. Notebook 09 trains YOLO26n on the same data and settings
+(60 epochs, 640 px, batch 32, seed 0) and compares mAP, wrong squares per photo on the three test sets, the full app on
+ChessReD, and speed. Format check on a local 2-epoch YOLO26n: by default its ONNX export uses the one-to-many head, with
+YOLO11's layout (box + 12 class scores), and `pieces.decode` matches Ultralytics' output exactly once boxes are clipped
+to the photo (added for both models; YOLO11's results unchanged). The NMS-free export (`nms=False`) keeps only each
+box's best class, which the chess rules cannot use, so the app uses the default export.
+
+---
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
   legal decoding used to empty squares whose detection broke a rule (fixed with SURE_SCORE, 5.7.1: missed pieces
   1.76 → 0.85 per photo). Bishop/queen/king confusions remain the largest error.
 - **Skipped Fenit photos**: 12 of 47 Fenit test photos were skipped (board not found, or under 80% of the labelled
-  pieces placed on it), many of them low side views; worth inspecting.
+  pieces placed on it), many of them low side views; not investigated further.
 - **New chess sets** are the main weakness of the classifier approach: trained on one set, they confuse piece
   types on others. Colour errors were fixed with a photo-based rule; type errors need more varied training data,
   hence the detector.
@@ -411,17 +421,18 @@ Source: `MyDrive/chesssnap/results/error_analysis.md` / `.csv`, `eval_test_detec
 ## 8. Open items before the evaluation
 
 - [x] Piece detector: trained and compared (5.7); now the app's default
-- [ ] Inspect the 12 skipped Fenit test photos
+- [-] Inspect the 12 skipped Fenit test photos: dropped (2026-12-17), not needed for the evaluation
 - [x] Re-score the full pipeline with the YOLO corner detector and the piece detector (5.3: 93.1% fully automatic)
 - [x] Calibration measured (5.8): it hurts on chessvision and Fenit
 - [x] Calibration removed from the app (code, tests and measurements kept)
 - [x] Error analysis by camera angle, lighting, phone and piece type (5.9)
-- [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
+- [ ] YOLO26 against YOLO11 (5.10): notebook 09 ready, training pending
 - [ ] Hugging Face Space deployment; report
 
 ---
 
 ## 9. Changelog of this log
+- 2026-12-17: YOLO26 comparison set up (5.10).
 - 2026-12-17: error analysis (5.9).
 - 2026-12-17: calibration on chessvision and Fenit (5.8); removed from the app.
 - 2026-12-17: full-pipeline re-score (5.3); photo colour check off for the detector (5.7.2).

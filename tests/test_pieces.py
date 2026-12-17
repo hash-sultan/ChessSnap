@@ -84,3 +84,9 @@ def test_a_weak_detection_keeps_a_lower_occupancy():
     s[PIECES.index("N")] = 0.2
     occ, _ = pieces.square_probs(np.array([box(2, 5) + list(s)], np.float32), CORNERS)
     assert np.isclose(occ[5 * 8 + 2], 0.2 / pieces.SURE_SCORE)
+
+
+def test_decode_clips_boxes_to_the_photo():
+    out = raw_output([(630, 100, 40, 300, 0, 0.9)])          # box sticking out past the right and top edges
+    d = pieces.decode(out, 1.0, (0, 0), shape=(200, 640))
+    assert d[0, 2] == 640 and d[0, 1] == 0 and d[0, 3] == 200

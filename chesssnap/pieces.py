@@ -25,9 +25,11 @@ SURE_SCORE = 0.5     # detections scoring this or more count as certainly occupi
                      # even a perfect box scores ~0.8-0.9). 0.5 measured best with 0.3 (chessvision: 4.75 -> 4.37 wrong squares)
 
 
-def decode(out, scale, pad, min_score=MIN_SCORE, iou=NMS_IOU):
+def decode(out, scale, pad, min_score=MIN_SCORE, iou=NMS_IOU, shape=None):
     """Raw detect output (1, 16, N): cx, cy, w, h, 12 class scores per anchor, letterboxed pixels.
-    Returns (M, 16): x0, y0, x1, y1 in photo pixels, then the 12 class scores; best first, after class-agnostic NMS."""
+    Returns (M, 16): x0, y0, x1, y1 in photo pixels, then the 12 class scores; best first, after class-agnostic NMS.
+    shape (height, width): clip the boxes to the photo, as Ultralytics does. Works for YOLO11 and for YOLO26 exported
+    with its default one-to-many head (nms not False), which have the same output layout."""
     p = np.asarray(out)[0].T
     best = p[:, 4:].max(1)
     p, best = p[best >= min_score], best[best >= min_score]
@@ -40,6 +42,9 @@ def decode(out, scale, pad, min_score=MIN_SCORE, iou=NMS_IOU):
     dx, dy = pad
     boxes = np.stack([(p[:, 0] - p[:, 2] / 2 - dx) / scale, (p[:, 1] - p[:, 3] / 2 - dy) / scale,
                       (p[:, 0] + p[:, 2] / 2 - dx) / scale, (p[:, 1] + p[:, 3] / 2 - dy) / scale], 1)
+    if shape is not None:
+        boxes[:, [0, 2]] = boxes[:, [0, 2]].clip(0, shape[1])
+        boxes[:, [1, 3]] = boxes[:, [1, 3]].clip(0, shape[0])
     return np.concatenate([boxes, p[:, 4:]], 1).astype(np.float32)
 
 
@@ -95,7 +100,7 @@ class PieceDetector:
         if self._cache[0] != key:
             lb, s, pad = letterbox(img_rgb, self.size)
             x = lb.transpose(2, 0, 1)[None].astype(np.float32) / 255.0
-            self._cache = (key, decode(self.session.run(None, {self.input_name: x})[0], s, pad))
+            self._cache = (key, decode(self.session.run(None, {self.input_name: x})[0], s, pad, shape=img_rgb.shape[:2]))
         return self._cache[1]
 
     def probs(self, img_rgb, corners):
