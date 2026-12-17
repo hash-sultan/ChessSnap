@@ -291,6 +291,27 @@ ChessReD 0.21 → 0.11 / 92% → 94% (these use the YOLO labels as truth, so dif
 
 ---
 
+### 5.8 One-photo calibration (2026-12-17)
+Calibration fine-tunes both classifiers on the 64 squares of one starting-position photo (4.4). Measured with
+`tools/eval_pieces.py --calibrate PHOTO` (calibrates exactly as the app's button does, corners from the corner detector;
+the calibration photo is not scored).
+
+**chessvision (never seen), calibrated on `IMG_3012`** (its only exact starting position; a roll-up board, pieces like
+most of the set's photos), 105 photos, app mode:
+
+| Method | Wrong squares per photo | Empty read as piece | Wrong type | Wrong colour |
+|---|---|---|---|---|
+| Classifiers | 9.00 | 0.81 | 6.03 | 1.06 |
+| Classifiers, calibrated | **13.39** | **5.30** | 6.65 | 1.10 |
+| Detector | 4.18 | 0.30 | 2.61 | 0.53 |
+
+Calibration made the classifiers worse: the occupancy model then calls empty squares occupied (11 per photo before the
+rules), and piece types do not improve. Likely reasons: chessvision mixes several boards (roll-up and wooden), and in a
+starting position all pieces stand on ranks 1-2 and 7-8, so 64 crops from one photo invite shortcuts. A fairer test on
+one board and one set (Fenit) is pending (Colab).
+
+---
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
@@ -328,7 +349,7 @@ ChessReD 0.21 → 0.11 / 92% → 94% (these use the YOLO labels as truth, so dif
 - [ ] Inspect the 12 skipped Fenit test photos
 - [ ] Calibration now tunes only the classifiers; decide what it means with the detector
 - [x] Re-score the full pipeline with the YOLO corner detector and the piece detector (5.3: 93.1% fully automatic)
-- [ ] Measure one-photo calibration on a set it never saw (built, never measured)
+- [ ] Calibration: measured on chessvision (5.8, it hurts); Fenit test pending
 - [ ] Error analysis by camera angle and lighting (proposal objective 4)
 - [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
 - [ ] Hugging Face Space deployment; report
@@ -336,6 +357,7 @@ ChessReD 0.21 → 0.11 / 92% → 94% (these use the YOLO labels as truth, so dif
 ---
 
 ## 9. Changelog of this log
+- 2026-12-17: calibration on chessvision (5.8).
 - 2026-12-17: full-pipeline re-score (5.3); photo colour check off for the detector (5.7.2).
 - 2026-12-17: app test findings and the occupancy fix (5.7.1).
 - 2026-12-16: piece detector results (5.7); detector becomes the app's default.

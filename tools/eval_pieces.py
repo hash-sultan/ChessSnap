@@ -1,7 +1,8 @@
 """Compare piece recognizers (the per-square classifiers vs the YOLO detector) on the piece data's test photos.
 
 python tools/eval_pieces.py --data data/piece_yolo --split test_unseen [--methods classifier detector]
-                            [--detector checkpoints/pieces_yolo.onnx] [--max-photos N]
+                            [--detector checkpoints/pieces_yolo.onnx] [--max-photos N] [--exclude TEXT ...]
+                            [--calibrate PHOTO]
 
 Works like the app: the board's corners come from chesssnap.corners.find. The true position comes from the photo's
 labelled boxes, placed on squares with those same corners (chesssnap.pieces.squares_of), so a corner error does not
@@ -75,13 +76,26 @@ def main():
     ap.add_argument("--detector", default=str(pieces.MODEL))
     ap.add_argument("--ckpt", default=str(ROOT / "checkpoints"))
     ap.add_argument("--max-photos", type=int)
+    ap.add_argument("--exclude", nargs="*", default=[], help="skip photos whose file name contains any of these (e.g. a calibration photo)")
+    ap.add_argument("--calibrate", help="starting-position photo: also score the classifiers calibrated on it (as the app's button "
+                    "does; corners from the corner detector); the photo itself is not scored")
     a = ap.parse_args()
     recs = {}
     if "classifier" in a.methods:
         recs["classifier"] = Recognizer(Path(a.ckpt) / "occupancy_resnet18_up.pt", Path(a.ckpt) / "piece_resnet18_up.pt")
+    if a.calibrate:
+        from chesssnap import board
+        from chesssnap.calibrate import calibrate
+        cimg = ui.shrink(cv2.cvtColor(cv2.imread(a.calibrate), cv2.COLOR_BGR2RGB))
+        cc, _ = corners.find(cimg)
+        if cc is None:
+            sys.exit("no board found on the calibration photo")
+        base = recs.get("classifier") or Recognizer(Path(a.ckpt) / "occupancy_resnet18_up.pt", Path(a.ckpt) / "piece_resnet18_up.pt")
+        recs["calibrated"] = calibrate(base, cimg, board.order_corners(cc))
+        a.exclude = a.exclude + [Path(a.calibrate).name]
     if "detector" in a.methods:
         recs["detector"] = pieces.PieceDetector(a.detector)
-    photos = sorted(Path(a.data, "images", a.split).glob("*.jpg"))[:a.max_photos]
+    photos = [p for p in sorted(Path(a.data, "images", a.split).glob("*.jpg")) if not any(x in p.name for x in a.exclude)][:a.max_photos]
     tot = {m: {"squares": dict.fromkeys(KINDS, 0), "app": dict.fromkeys(KINDS, 0), "perfect_sq": 0, "perfect_app": 0, "t": 0.0}
            for m in recs}
     used = skipped = 0
