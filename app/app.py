@@ -16,7 +16,6 @@ import gradio as gr
 import numpy as np
 
 from chesssnap import board as B
-from chesssnap import calibrate as CAL
 from chesssnap import corners as CORNERS
 from chesssnap import pieces as PIECES
 from chesssnap import decode, engine, ui
@@ -30,12 +29,12 @@ PIECE_NAMES = {None: "empty", "P": "white pawn", "N": "white knight", "B": "whit
                "b": "black bishop", "r": "black rook", "q": "black queen", "k": "black king"}
 SQUARES = [B.square_name(r, c) for r in range(8) for c in range(8)]
 
-_rec = None          # what reads the pieces now: the detector, the classifiers, or classifiers adapted to a set
+_rec = None          # what reads the pieces: the detector, or the classifiers without its model file
 _classifier = None
 
 
 def get_classifier():
-    """The per-square classifiers (also what "Adapt the models" fine-tunes)."""
+    """The per-square classifiers (used when the piece detector's model file is missing)."""
     global _classifier
     if _classifier is None:
         # per net: upright-crop models (notebook 04), then jitter-trained, then clean-trained
@@ -207,27 +206,6 @@ def on_rerender(grid, turn_label, castle):
     return render(grid, TURNS[turn_label], castle)
 
 
-# ---------- own chess set ----------
-
-def on_calibrate(photo, pts, progress=gr.Progress()):
-    global _rec
-    if photo is None or len(pts) != 4:
-        raise gr.Error("Upload a photo of your set in the starting position and check its corners first.")
-    current = get_recognizer()
-    progress(0, desc="Adapting to your chess set (about a minute)")
-    new = CAL.calibrate(get_classifier(), photo, B.order_corners(pts))   # always adapt from the original classifiers
-    new.base = getattr(current, "base", current)                         # "Back to the original models" returns here
-    _rec = new
-    return "Adapted to this chess set. Now upload a photo of a game position."
-
-
-def on_uncalibrate():
-    global _rec
-    if _rec is not None and getattr(_rec, "base", None) is not None:
-        _rec = _rec.base
-    return "Back to the original models."
-
-
 CSS = """
 #photo img { cursor: crosshair; max-height: 65vh; object-fit: contain; }
 #result-board svg { max-width: 440px; width: 100%; height: auto; }
@@ -260,14 +238,6 @@ with gr.Blocks(title="ChessSnap") as demo:
     if EXAMPLES:
         ex = gr.Dropdown(list(EXAMPLES), label="No board nearby? Try an example photo", value=None)
 
-    with gr.Accordion("Using a different chess set? Adapt the models to it", open=False):
-        gr.Markdown("Set up your pieces in the **starting position**, take a photo above and check the grid, "
-                    "then press the button. Takes about a minute and lasts until the app restarts.")
-        with gr.Row():
-            calb = gr.Button("Adapt to my set")
-            uncalb = gr.Button("Use the original models")
-        calmsg = gr.Markdown()
-
     corner_outs = [photo, pts, status, go, start_over, grid, result]
     result_outs = [grid, rot, warning, board_svg, headline, links, turn, fen, heat, notes, result]
 
@@ -281,8 +251,6 @@ with gr.Blocks(title="ChessSnap") as demo:
     turn_board.click(on_turn_board, [photo_state, pts, rot, turn, castle], result_outs)
     turn.input(on_rerender, [grid, turn, castle], [board_svg, headline, fen, links])
     castle.input(on_rerender, [grid, turn, castle], [board_svg, headline, fen, links])
-    calb.click(on_calibrate, [photo_state, pts], calmsg)
-    uncalb.click(on_uncalibrate, None, calmsg)
 
 if __name__ == "__main__":
     demo.launch(css=CSS)
