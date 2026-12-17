@@ -2,9 +2,10 @@
 
 Computer Vision course project (Hashim Sultan, BSAI-23058). See the proposal PDF in this repo.
 
-Pipeline: automatic board detection (or user-tapped corners) → homography warp → upright per-square crops →
-occupancy CNN → 12-class piece CNN → legal-board decoding → FEN (with castling rights) → Stockfish best move, in a
-Gradio app. An optional one-photo calibration adapts the CNNs to a new chess set.
+Pipeline: board corners from a YOLO corner model (classical line detector as fallback; the user confirms or taps) →
+YOLO piece detector on the whole photo, each piece placed on its square through the homography (per-square CNN
+classifiers as fallback) → legal-board decoding → FEN (with castling rights) → Stockfish best move, in a Gradio app.
+93.1% of ChessReD test boards exactly right, fully automatic.
 
 ## Setup
 ```
@@ -29,7 +30,7 @@ also in `checkpoints/`, the app recognises pieces with the YOLO detector instead
    To fix a misread piece, use the Lichess board-editor link.
 
 Chess-rule decoding is always on. FEN, the squares the models were unsure of, the rule corrections, the rectified board
-and the castling switch are under **Details**; adapting to a new chess set is in its own section at the bottom. The
+and the castling switch are under **Details**. The
 Gradio-free parts of the flow (taps, overlay, messages) are in `chesssnap/ui.py`, tested in `tests/test_ui.py`.
 
 ## Board detection (no corner tapping)
@@ -119,7 +120,7 @@ box, projected through the board's homography), so a tall piece leaning into the
 own square. The output has the same form as the classifiers' (per-square occupancy and piece probabilities), so the
 board turn, the photo colour check and the legal decoding work unchanged. The model runs from
 `checkpoints/pieces_yolo.onnx` through onnxruntime (0.12 s per photo on a CPU instead of 2.5 s); without the file the
-app uses the classifiers, and one-photo calibration still tunes the classifiers.
+app uses the classifiers.
 
 Training data, all with piece boxes (built by `tools/build_piece_data.py`):
 - ChessReD2K, its own train/val/test split;
@@ -168,12 +169,17 @@ With automatic corners the app must still decide which corner is a8. Two cues (`
 the light-square parity of the photo (a8 and h1 are light squares, which rules out two of the four rotations when
 the squares contrast clearly) and where the recognised colours sit (White low, Black high).
 
-## One-photo calibration (new chess sets)
+## One-photo calibration (tried, removed from the app)
 On chess sets the models never saw, accuracy collapses (see the own-photo results below). `chesssnap/calibrate.py`
 follows Wölflein & Arandjelović (2021): photograph your set in the starting position once, and both CNNs are
 fine-tuned on those 64 labelled squares (8 slightly jittered warps, colour/affine augmentation, frozen BatchNorm
-statistics, class-balanced loss) for 40 steps, about a minute on a CPU. In the app: "Using your own chess set?"
-section. Not yet measured on real photos of other sets.
+statistics, class-balanced loss) for 40 steps, about a minute on a CPU.
+
+Measured with `tools/eval_pieces.py --calibrate PHOTO`, it **does not help**: calibrated on a set's starting-position
+photo, the classifiers got worse on that set's other photos (chessvision: 9.00 → 13.39 wrong squares per photo; Fenit:
+6.29 → 6.91), mostly by reading empty squares as pieces, while piece types did not improve. The YOLO piece detector,
+trained on five sets, needs no calibration (4.18 and 0.40). So the app no longer offers calibration; the code stays
+for the record. Details: `docs/PROJECT_LOG.md`, section 5.8.
 
 ## Results (ChessReD2K test split, 306 photos, ResNet-18)
 | Setup | Boards with 0 mistakes | ≤1 mistake | Squares wrong |
@@ -241,5 +247,6 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] Upright retrain (notebook 04) and its evaluation
 - [x] Learned corner detector (notebook 06): beats the line detector on ChessReD and Fenit test photos
 - [x] YOLO piece detector (notebook 07): beats the classifiers on all three test sets; the app's default
-- [ ] Real photos of 2-3 other chess sets, with and without calibration
+- [x] One-photo calibration measured on two unseen sets: it does not help, removed from the app
+- [ ] Real photos of 2-3 other chess sets
 - [ ] HF Space deployment, report

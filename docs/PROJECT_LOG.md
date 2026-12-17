@@ -24,7 +24,7 @@ listed here with its reason.
 | Stretch: one YOLO26 detector for pieces **on the warped board**, compared with stages 3–4 | YOLO11n detector on the **whole photo**; boxes placed on squares through the homography | Done: now the app's default | The whole photo keeps the pieces' true shape (warping stretches tall pieces); public datasets with boxes are labelled on whole photos |
 | FEN legality check with python-chess (stage 5) | **Legal-board decoding**: picks the most likely position that obeys the rules, instead of only rejecting illegal ones | Done, extended | A rejected board gives the user nothing; choosing the best legal board fixes many single-square errors (see 5.3) |
 | Stockfish best move, app draws board and move | Same, Gradio app, phone layout | Done | — |
-| Few-shot adaptation from photos of the starting position (risk mitigation) | One-photo calibration of both CNNs (`chesssnap/calibrate.py`) | Built, **not yet measured** on real photos | — |
+| Few-shot adaptation from photos of the starting position (risk mitigation) | One-photo calibration of both CNNs (`chesssnap/calibrate.py`) | Built, measured, **removed from the app**: it does not help (5.8) | — |
 | Extra data: chesscog synthetic renders | Not used | Dropped | Real photos of other sets (Fenit, Roboflow) were available and closer to the app's use |
 | Own test photos: ~50 photos of 2–3 local sets | 10 AI-generated images of other sets + 1 real wooden-set photo; public real photo sets (Fenit, Roboflow chessvision) used as "never seen" test sets instead | Departure | The project owner is not capturing photos; public sets of other boards and pieces fill the same role |
 | Error analysis by camera angle, lighting, piece type | Per camera phone done (5.3); error kinds per square (empty-as-piece, missed, wrong colour, wrong type) on unseen sets | Partly done | Lighting and angle splits still to do |
@@ -307,8 +307,21 @@ most of the set's photos), 105 photos, app mode:
 
 Calibration made the classifiers worse: the occupancy model then calls empty squares occupied (11 per photo before the
 rules), and piece types do not improve. Likely reasons: chessvision mixes several boards (roll-up and wooden), and in a
-starting position all pieces stand on ranks 1-2 and 7-8, so 64 crops from one photo invite shortcuts. A fairer test on
-one board and one set (Fenit) is pending (Colab).
+starting position all pieces stand on ranks 1-2 and 7-8, so 64 crops from one photo invite shortcuts.
+
+**Fenit test (one board and one set, never seen by the classifiers), calibrated on Fenit's only exact
+starting-position photo** (Colab, 35 photos scored, app mode):
+
+| Method | Wrong squares per photo | Photos fully right | Wrong type | Empty read as piece | Missed | Wrong colour |
+|---|---|---|---|---|---|---|
+| Classifiers | 6.29 | 11% | 5.34 | 0.17 | 0.34 | 0.43 |
+| Classifiers, calibrated | **6.91** | **0%** | 5.86 | 0.91 | 0.00 | 0.14 |
+| Detector (trained on other Fenit photos) | 0.40 | 77% | 0.26 | 0.06 | 0.09 | 0.00 |
+
+Calibration fixes colours and missed pieces but makes piece types and empty squares worse, so it does not help on either
+test set. Wölflein & Arandjelović adapted models pretrained on synthetic renders; models trained on one real set
+cannot learn new piece shapes from one photo. The detector, trained on five sets, makes calibration unnecessary.
+Limit: one calibration photo per set (the only exact starting positions in both sets).
 
 ---
 
@@ -347,9 +360,9 @@ one board and one set (Fenit) is pending (Colab).
 
 - [x] Piece detector: trained and compared (5.7); now the app's default
 - [ ] Inspect the 12 skipped Fenit test photos
-- [ ] Calibration now tunes only the classifiers; decide what it means with the detector
 - [x] Re-score the full pipeline with the YOLO corner detector and the piece detector (5.3: 93.1% fully automatic)
-- [ ] Calibration: measured on chessvision (5.8, it hurts); Fenit test pending
+- [x] Calibration measured (5.8): it hurts on chessvision and Fenit
+- [x] Calibration removed from the app (code, tests and measurements kept)
 - [ ] Error analysis by camera angle and lighting (proposal objective 4)
 - [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
 - [ ] Hugging Face Space deployment; report
@@ -357,7 +370,7 @@ one board and one set (Fenit) is pending (Colab).
 ---
 
 ## 9. Changelog of this log
-- 2026-12-17: calibration on chessvision (5.8).
+- 2026-12-17: calibration on chessvision and Fenit (5.8); removed from the app.
 - 2026-12-17: full-pipeline re-score (5.3); photo colour check off for the detector (5.7.2).
 - 2026-12-17: app test findings and the occupancy fix (5.7.1).
 - 2026-12-16: piece detector results (5.7); detector becomes the app's default.
