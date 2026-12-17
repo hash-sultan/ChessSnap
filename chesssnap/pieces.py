@@ -21,6 +21,8 @@ MIN_SCORE = 0.1      # detections below this are ignored
 NMS_IOU = 0.6        # pieces overlap a lot in side views, so only near-duplicates are merged
 BASE_LIFT = 0.1      # the piece stands this share of its box height above the box's bottom edge
 EMPTY_OCC = 0.02     # occupancy given to squares with no detection, so the rules can still place a missed king
+SURE_SCORE = 0.5     # detections scoring this or more count as certainly occupied (YOLO scores are IoU-weighted, so
+                     # even a perfect box scores ~0.8-0.9). 0.5 measured best with 0.3 (chessvision: 4.75 -> 4.37 wrong squares)
 
 
 def decode(out, scale, pad, min_score=MIN_SCORE, iou=NMS_IOU):
@@ -63,7 +65,8 @@ def square_probs(dets, corners):
         if sq < 0 or occ[sq] > EMPTY_OCC:
             continue
         s = d[4:]
-        occ[sq] = max(float(s.max()), EMPTY_OCC)
+        score = float(s.max())
+        occ[sq] = max(min(score / SURE_SCORE, 0.99) if SURE_SCORE else score, EMPTY_OCC)
         pp[sq] = s / s.sum()
     return occ, pp
 

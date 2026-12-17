@@ -57,8 +57,8 @@ def test_square_probs_keeps_the_strongest_detection_per_square():
     d = np.array([det(4, 7, PIECES.index("K"), 0.9), det(4, 7, PIECES.index("Q"), 0.4), det(4, 0, PIECES.index("k"), 0.8)],
                  np.float32)
     occ, pp = pieces.square_probs(d, CORNERS)
-    assert np.isclose(occ[60], 0.9) and PIECES[pp[60].argmax()] == "K"
-    assert np.isclose(occ[4], 0.8) and PIECES[pp[4].argmax()] == "k"
+    assert np.isclose(occ[60], 0.99) and PIECES[pp[60].argmax()] == "K"     # confident detections: occupied for sure
+    assert np.isclose(occ[4], 0.99) and PIECES[pp[4].argmax()] == "k"
     assert (occ[[i for i in range(64) if i not in (4, 60)]] == pieces.EMPTY_OCC).all()
     assert np.allclose(pp.sum(1), 1)
 
@@ -77,3 +77,10 @@ def test_chessred_box_format_is_found_from_the_board_positions():
     xyxy = [{"image_id": 1, "chessboard_position": p, "bbox": b} for (p, _, _), b in zip(on, x0y0)]
     assert chessred_box_format(xywh, corners) == ("xywh", 1.0)
     assert chessred_box_format(xyxy, corners) == ("xyxy", 1.0)
+
+
+def test_a_weak_detection_keeps_a_lower_occupancy():
+    s = np.zeros(12, np.float32)
+    s[PIECES.index("N")] = 0.2
+    occ, _ = pieces.square_probs(np.array([box(2, 5) + list(s)], np.float32), CORNERS)
+    assert np.isclose(occ[5 * 8 + 2], 0.2 / pieces.SURE_SCORE)
