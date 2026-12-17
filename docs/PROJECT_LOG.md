@@ -226,13 +226,40 @@ classifiers did not, so the never-seen chessvision row is the fair comparison. T
 slightly increases them (1.23 → 1.76 on chessvision): it empties squares whose detection is weak when the rules need a
 change. Source: notebook 07 output, `MyDrive/chesssnap/results/pieces_*.txt`.
 
+#### 5.7.1 Tuning after the first app test (2026-12-17)
+App test on the real wooden-set photo: the white queen on d1 was missing. The detector had found it but called it a
+king (0.76, queen second at 0.06); with a second white king the rules must change one square, and emptying d1 looked
+likelier than a queen because the detection score was used as the chance that a piece is there. YOLO's scores are
+IoU-weighted (a perfect box scores ~0.8-0.9), so they understate that chance. Fix: a detection scoring
+`pieces.SURE_SCORE` or more counts as certainly occupied (occupancy = min(score / SURE_SCORE, 0.99)); the rules then
+switch the piece type instead of emptying the square. On the wooden photo this restored the d1 queen, the c7 queen and
+the g1 king.
+
+Measured on chessvision (unseen, 106 photos, detector, app mode):
+
+| Setting | Wrong squares per photo | Photos fully right | Missed | Wrong type | Wrong colour |
+|---|---|---|---|---|---|
+| score as occupancy (before) | 4.75 | 16% | 1.76 | 2.20 | 0.54 |
+| **SURE_SCORE 0.5 (chosen)** | **4.37** | **24%** | 0.85 | 2.58 | 0.62 |
+| SURE_SCORE 0.3 | 4.36 | 24% | 0.66 | 2.68 | 0.65 |
+| SURE_SCORE 0.5, colour check MIN_DISAGREE 2 | 4.39 | 24% | 0.85 | 2.57 | 0.66 |
+| SURE_SCORE 0.5, colour check MIN_DISAGREE 1 | 4.39 | 25% | 0.85 | 2.55 | 0.67 |
+
+0.5 and 0.3 are equal; 0.5 adds fewer pieces on empty squares (0.32 against 0.37). Not yet re-measured on the Fenit
+and ChessReD test sets (they are only on Colab).
+
+Same test, walnut image: two dark pawns (a7, c5) read as white by the detector itself (0.86, 0.82). The photo colour
+check saw both (clean split, separation 0.92) but acts only from 3 disagreements. Lowering it to 2 or 1 fixes the
+walnut image but slightly raises colour errors on the 106 real chessvision photos (0.62 → 0.66-0.67), so it stays at
+3; the walnut image is AI-generated and one photo.
+
 ---
 
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
-  legal decoding sometimes empties a weakly detected square. The occupancy given to squares without a detection
-  (`pieces.EMPTY_OCC`) and the score threshold could be tuned.
+  legal decoding used to empty squares whose detection broke a rule (fixed with SURE_SCORE, 5.7.1: missed pieces
+  1.76 → 0.85 per photo). Bishop/queen/king confusions remain the largest error.
 - **Skipped Fenit photos**: 12 of 47 Fenit test photos were skipped (board not found, or under 80% of the labelled
   pieces placed on it), many of them low side views; worth inspecting.
 - **New chess sets** are the main weakness of the classifier approach: trained on one set, they confuse piece
@@ -262,7 +289,7 @@ change. Source: notebook 07 output, `MyDrive/chesssnap/results/pieces_*.txt`.
 ## 8. Open items before the evaluation
 
 - [x] Piece detector: trained and compared (5.7); now the app's default
-- [ ] Inspect the 12 skipped Fenit test photos; try tuning `pieces.EMPTY_OCC` / `MIN_SCORE` against missed pieces
+- [ ] Inspect the 12 skipped Fenit test photos; re-measure SURE_SCORE 0.5 on the Fenit and ChessReD test sets
 - [ ] Calibration now tunes only the classifiers; decide what it means with the detector
 - [ ] Re-score the full pipeline (5.3 automatic rows) with the YOLO corner detector, and with the piece detector
 - [ ] Measure one-photo calibration on a set it never saw (built, never measured)
@@ -273,6 +300,7 @@ change. Source: notebook 07 output, `MyDrive/chesssnap/results/pieces_*.txt`.
 ---
 
 ## 9. Changelog of this log
+- 2026-12-17: app test findings and the occupancy fix (5.7.1).
 - 2026-12-16: piece detector results (5.7); detector becomes the app's default.
 - 2026-12-16: training progress of the piece detector (epochs 1-9).
 - 2026-12-16: created, covering the work from 2026-12-06 to the start of piece-detector training.
