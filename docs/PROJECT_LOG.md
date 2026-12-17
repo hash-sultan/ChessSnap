@@ -158,7 +158,7 @@ Source: notebook 06 output; `tools/eval_detect.py`.
 
 Per phone (`_up`, ground-truth corners, legal): Huawei 91.3%, iPhone 91.3%, Galaxy S8 96%.
 Classical detector found the board in 98.7% of photos. Source: `results/new/eval_test_resnet18_*.json`.
-To do: re-score the automatic rows with the YOLO corner detector.
+To do: re-score the automatic rows with the YOLO corner detector. Notebook 08 (2026-12-17) does this: `chesssnap.evaluate --corners app` runs exactly the app's path (photo shrunk to 900 px, corner model with the line detector as fallback, the app's own board turn) with either recogniser (`--pieces`); it also records per photo whether only the board turn was wrong.
 
 Caveat for the comparison with the baseline: our models are trained and tested on ChessReD2K (the subset with corner
 labels), and use corners; the baseline predicts from the whole image without corners. Same test photos, different
@@ -300,6 +300,7 @@ walnut image but slightly raises colour errors on the 106 real chessvision photo
 ---
 
 ## 9. Changelog of this log
+- 2026-12-17: notebook 08 for the full-pipeline re-score (results pending).
 - 2026-12-17: app test findings and the occupancy fix (5.7.1).
 - 2026-12-16: piece detector results (5.7); detector becomes the app's default.
 - 2026-12-16: training progress of the piece detector (epochs 1-9).
