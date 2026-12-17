@@ -101,6 +101,9 @@ middle of its upright crop) and splits the pieces into a lighter and a darker gr
 photo's colours replace the model's when the split is clean (separation >= 0.9) and the two disagree on 3 or more
 pieces, or when the model's colours are impossible (over 16 pieces on one side) and the split is fairly clean (>= 0.8).
 The piece type still comes from the model. The app notes in *Details* when the colours came from the photo.
+Only the classifiers use it: the YOLO piece detector's own colours are reliable, and on the full ChessReD test split the
+check flipped correct pieces (boards exactly right with the detector: 94.1% without it, 90.8% with it; with the
+classifiers 92.8% against 90.8%). It stays on for the classifiers, where it fixes 20 of 21 colour errors on brown sets.
 
 On 13 photos with known colours (332 pieces: the walnut image, the wooden-set photo, 5 Fenit and the 6 bundled ChessReD
 photos) colour errors drop from 21 to 1; the ChessReD and Fenit photos keep the model's colours, which were right. Low
@@ -181,7 +184,29 @@ section. Not yet measured on real photos of other sets.
 | `_jit` models, automatic corners + rotation, legal decoding | 78.4% | 88.2% | 2.4% |
 | **`_up` models, ground-truth corners, per-square top guess** | 89.5% | 97.4% | 0.28% |
 | **`_up` models, ground-truth corners, legal-board decoding** | **92.8%** | 97.7% | 0.19% |
-| **`_up` models, automatic corners + rotation, legal decoding** | **87.6%** | 91.5% | 2.3% |
+| `_up` models, automatic corners (line detector) + rotation, legal decoding | 87.6% | 91.5% | 2.3% |
+| **The app now: corner model + YOLO piece detector, board turn chosen by the app, legal decoding** | **93.1%** | **97.1%** | 0.45% |
+
+**The app as it is now** (notebook 08, 2026-12-17; all rows with legal decoding). "App" corners are exactly the app's
+path: photo shrunk to 900 px, corner model (it was sure on all 306 photos, so the line detector was never needed), board
+turn chosen by the app; a wrong turn counts as a wrong board.
+
+| Corners | Pieces | Boards exactly right | ≤1 mistake | Squares wrong | Wrong board turn | Time per photo* |
+|---|---|---|---|---|---|---|
+| ground truth | classifiers, colour check on | 90.8% | 96.1% | 0.26% | — | 0.13 s |
+| ground truth | classifiers, colour check off | 92.8% | — | 0.19% | — | — |
+| app (corner model) | classifiers, colour check on | 90.2% | 95.8% | 0.35% | 0.7% | 0.69 s |
+| ground truth | detector, colour check on | 90.8% | 94.4% | 0.30% | — | 0.19 s |
+| ground truth | detector, colour check off | 94.1% | — | 0.15% | — | — |
+| **app (corner model)** | **detector, colour check off (the app now)** | **93.1%** | **97.1%** | 0.45% | 1.0% | 0.40 s |
+
+\* Colab (classifiers on its GPU, detector on its CPU). Per phone (the app now): Huawei 92%, iPhone 91%, S8 96%.
+With the turn always right it would be 93.8%. The photo colour check costs boards on ChessReD (it flips some correct
+pieces: 15 colour errors with it, 2 without, for the detector), and with the detector it also did slightly worse on the
+never-seen chessvision set (4.37 against 4.18 wrong squares per photo), so the app no longer uses it with the detector.
+Files: `MyDrive/chesssnap/results/eval_test_*_legal.json`.
+
+Earlier rows:
 
 The `_up` models are trained on upright crops (notebook 04): validation accuracy 99.99% occupancy, 99.15% piece (the
 `_jit` piece model had 96.9%). Per camera with ground-truth corners and legal decoding: Huawei 91.3%, iPhone 91.3%, S8 96%.

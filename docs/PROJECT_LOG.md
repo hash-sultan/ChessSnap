@@ -28,7 +28,7 @@ listed here with its reason.
 | Extra data: chesscog synthetic renders | Not used | Dropped | Real photos of other sets (Fenit, Roboflow) were available and closer to the app's use |
 | Own test photos: ~50 photos of 2–3 local sets | 10 AI-generated images of other sets + 1 real wooden-set photo; public real photo sets (Fenit, Roboflow chessvision) used as "never seen" test sets instead | Departure | The project owner is not capturing photos; public sets of other boards and pieces fill the same role |
 | Error analysis by camera angle, lighting, piece type | Per camera phone done (5.3); error kinds per square (empty-as-piece, missed, wrong colour, wrong type) on unseen sets | Partly done | Lighting and angle splits still to do |
-| *(not in proposal)* | Piece colour from the photo (`chesssnap/colour.py`) | Done | The piece CNN learned White/Black from one set and misreads colours on brown/wooden sets |
+| *(not in proposal)* | Piece colour from the photo (`chesssnap/colour.py`) | Done; classifiers only | The piece CNN learned White/Black from one set and misreads colours on brown/wooden sets. Off with the detector, whose colours are reliable: there it cost boards (5.7.2) |
 | *(not in proposal)* | Board rotation from square colours + recognised piece colours | Done | Automatic corners do not say which corner is a8 |
 
 ---
@@ -158,7 +158,28 @@ Source: notebook 06 output; `tools/eval_detect.py`.
 
 Per phone (`_up`, ground-truth corners, legal): Huawei 91.3%, iPhone 91.3%, Galaxy S8 96%.
 Classical detector found the board in 98.7% of photos. Source: `results/new/eval_test_resnet18_*.json`.
-To do: re-score the automatic rows with the YOLO corner detector. Notebook 08 (2026-12-17) does this: `chesssnap.evaluate --corners app` runs exactly the app's path (photo shrunk to 900 px, corner model with the line detector as fallback, the app's own board turn) with either recogniser (`--pieces`); it also records per photo whether only the board turn was wrong.
+
+**Re-scored 2026-12-17 (notebook 08), the app as it is now.** All with legal decoding; a wrong board turn counts as
+a wrong board.
+
+| Corners | Pieces | Boards exactly right | ≤1 mistake | Squares wrong | Wrong board turn | Time per photo* |
+|---|---|---|---|---|---|---|
+| ground truth | classifiers, colour check on | 90.8% | 96.1% | 0.26% | — | 0.13 s |
+| ground truth | classifiers, colour check off | 92.8% | — | 0.19% | — | — |
+| app (corner model) | classifiers, colour check on | 90.2% | 95.8% | 0.35% | 0.7% | 0.69 s |
+| ground truth | detector, colour check on | 90.8% | 94.4% | 0.30% | — | 0.19 s |
+| ground truth | detector, colour check off | 94.1% | — | 0.15% | — | — |
+| **app (corner model)** | **detector, colour check off (the app now)** | **93.1%** | **97.1%** | 0.45% | 1.0% | 0.40 s |
+
+\* Colab: classifiers on its GPU, detector on its CPU. App corners: the corner model was sure on all 306 photos.
+Per phone (the app now): Huawei 92%, iPhone 91%, Galaxy S8 96%. With the turn always right: 93.8%; 3 colour errors in
+306 photos. **Headline: 93.1% of test boards exactly right, fully automatic, against the published 15.26%** (the
+earlier fully automatic figure, line detector + classifiers, was 87.6%).
+
+Finding: the photo colour check (4.7) flipped correct pieces on ChessReD, which the 6 bundled photos used to tune it
+had not shown: colour errors 1 → 12 (classifiers) and 2 → 15 (detector). It is now off for the detector (5.7.2).
+
+How it is measured: `chesssnap.evaluate --corners app` runs exactly the app's path (photo shrunk to 900 px, corner model with the line detector as fallback, the app's own board turn) with either recogniser (`--pieces`); it also records per photo whether only the board turn was wrong.
 
 Caveat for the comparison with the baseline: our models are trained and tested on ChessReD2K (the subset with corner
 labels), and use corners; the baseline predicts from the whole image without corners. Same test photos, different
@@ -177,6 +198,9 @@ Small sample (30 photos): differences are a few boards. ResNet-18 was kept. Sour
 13 photos with known colours, 332 pieces (walnut image, wooden-set photo, 5 Fenit, 6 bundled ChessReD): colour
 errors 21 → 1. Wooden-set photo: 7 of 37 → 0. ChessReD and Fenit photos keep the model's colours.
 Source: scratch evaluation script, numbers recorded in the README.
+Later finding (2026-12-17): on the full ChessReD test split (306 photos) the check costs boards: classifiers with
+ground-truth corners 92.8% exactly right without it, 90.8% with it (colour errors 1 → 12). Tuned on too few ChessReD
+photos. Kept for the classifiers (now only a fallback), off for the detector (5.7.2).
 
 ### 5.6 Sets the classifiers never saw
 | Test | Result |
@@ -253,6 +277,18 @@ check saw both (clean split, separation 0.92) but acts only from 3 disagreements
 walnut image but slightly raises colour errors on the 106 real chessvision photos (0.62 → 0.66-0.67), so it stays at
 3; the walnut image is AI-generated and one photo.
 
+#### 5.7.2 Detector without the photo colour check (2026-12-17)
+| Detector, colour check | ChessReD test, ground-truth corners: boards exactly right | ChessReD colour errors | chessvision: wrong squares per photo | chessvision: wrong colour per photo |
+|---|---|---|---|---|
+| on | 90.8% | 15 | 4.37 | 0.62 |
+| **off (now the default)** | **94.1%** | **2** | **4.18** | **0.53** |
+
+On the walnut and wooden-set photos the check never fired with the detector. `PieceDetector(photo_colour=False)`.
+
+Re-check of SURE_SCORE 0.5 on all three detector test sets (notebook 08 step 3, with the colour check still on), app
+mode, wrong squares per photo / photos fully right: chessvision 4.75 → 4.37 / 16% → 24%; Fenit 0.66 → 0.40 / 66% → 77%;
+ChessReD 0.21 → 0.11 / 92% → 94% (these use the YOLO labels as truth, so differ from 5.3).
+
 ---
 
 ## 6. What fails and why (for the discussion section)
@@ -289,9 +325,9 @@ walnut image but slightly raises colour errors on the 106 real chessvision photo
 ## 8. Open items before the evaluation
 
 - [x] Piece detector: trained and compared (5.7); now the app's default
-- [ ] Inspect the 12 skipped Fenit test photos; re-measure SURE_SCORE 0.5 on the Fenit and ChessReD test sets
+- [ ] Inspect the 12 skipped Fenit test photos
 - [ ] Calibration now tunes only the classifiers; decide what it means with the detector
-- [ ] Re-score the full pipeline (5.3 automatic rows) with the YOLO corner detector, and with the piece detector
+- [x] Re-score the full pipeline with the YOLO corner detector and the piece detector (5.3: 93.1% fully automatic)
 - [ ] Measure one-photo calibration on a set it never saw (built, never measured)
 - [ ] Error analysis by camera angle and lighting (proposal objective 4)
 - [ ] Optional: YOLO26 against YOLO11, as the proposal named YOLO26
@@ -300,7 +336,7 @@ walnut image but slightly raises colour errors on the 106 real chessvision photo
 ---
 
 ## 9. Changelog of this log
-- 2026-12-17: notebook 08 for the full-pipeline re-score (results pending).
+- 2026-12-17: full-pipeline re-score (5.3); photo colour check off for the detector (5.7.2).
 - 2026-12-17: app test findings and the occupancy fix (5.7.1).
 - 2026-12-16: piece detector results (5.7); detector becomes the app's default.
 - 2026-12-16: training progress of the piece detector (epochs 1-9).
