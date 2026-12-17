@@ -72,10 +72,14 @@ def square_probs(dets, corners):
 
 
 class PieceDetector:
-    """Drop-in for chesssnap.pipeline.Recognizer: same probs() and predict(), pieces found by a YOLO detector."""
+    """Drop-in for chesssnap.pipeline.Recognizer: same probs() and predict(), pieces found by a YOLO detector.
+
+    The photo colour check (chesssnap.colour) is off by default: the detector's own colours are reliable, and the check
+    only cost boards (ChessReD test, ground-truth corners: 94.1% boards exactly right without it, 90.8% with it;
+    chessvision: 4.18 against 4.37 wrong squares per photo)."""
     predict = Recognizer.predict
 
-    def __init__(self, path=MODEL, photo_colour=True):
+    def __init__(self, path=MODEL, photo_colour=False):
         import onnxruntime as ort
         self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
         inp = self.session.get_inputs()[0]
