@@ -5,7 +5,7 @@ Computer Vision course project (Hashim Sultan, BSAI-23058). See the proposal PDF
 Pipeline: board corners from a YOLO corner model (classical line detector as fallback; the user confirms or taps) →
 YOLO piece detector on the whole photo, each piece placed on its square through the homography (per-square CNN
 classifiers as fallback) → legal-board decoding → FEN (with castling rights) → Stockfish best move, in a Gradio app.
-93.1% of ChessReD test boards exactly right, fully automatic.
+93.8% of ChessReD test boards exactly right, fully automatic (piece detector: YOLO26n).
 
 ## Setup
 ```
@@ -114,7 +114,7 @@ side views (some Fenit photos, separation 0.68-0.88) keep the model's colours: n
 The proposal classified each square's crop (occupancy, then one of 12 pieces), and those classifiers learned only
 ChessReD's one chess set. On a set they never saw they mostly mistake piece types: on 106 photos of the unseen
 Roboflow chessvision set they get 9.5 squares wrong per photo (about 6 wrong types, 1 wrong colour), and no photo
-fully right. `chesssnap/pieces.py` instead runs a YOLO11n detector on the whole photo: it finds every piece with a box
+fully right. `chesssnap/pieces.py` instead runs a YOLO detector (YOLO26n since 2026-12-18; YOLO11n before) on the whole photo: it finds every piece with a box
 and one of the 12 classes, and each box is placed on the square under its base (a point just above the bottom of the
 box, projected through the board's homography), so a tall piece leaning into the square behind still counts on its
 own square. The output has the same form as the classifiers' (per-square occupancy and piece probabilities), so the
@@ -152,6 +152,20 @@ found or under 80% of the labelled pieces fall on it.
 On the unseen set wrong piece types drop from 6.1 to 2.2 per photo; most remaining errors are missed pieces and
 bishop/queen confusions (detection mAP50 there 0.74, against 0.998 on ChessReD and 0.98 on Fenit). The detector takes
 0.13 s per photo on a CPU. Details: `docs/PROJECT_LOG.md`, section 5.7.
+
+**YOLO26n against YOLO11n** (notebook 09; the proposal named YOLO26). Same data, settings and tests; wrong squares per
+photo in app mode:
+
+| Test set | YOLO11n | YOLO26n |
+|---|---|---|
+| chessvision, unseen (106 photos) | 4.18 (24% fully right) | **3.66 (35% fully right)** |
+| Fenit test (35) | 0.40 | 0.37 |
+| Full app on ChessReD test (306): boards exactly right | 93.1% | **93.8%** |
+
+YOLO26n also scores higher mAP50 on the unseen set (0.758 against 0.736), is slightly smaller (2.4 M parameters
+against 2.6 M) and as fast. The app reads YOLO26's default ONNX export unchanged: it has YOLO11's output layout.
+**The app now uses YOLO26n** (`checkpoints/pieces_yolo.onnx`; the YOLO11n file is kept as `pieces_yolo11.onnx`).
+Details: `docs/PROJECT_LOG.md`, section 5.10.
 
 ## Legal-board decoding
 Taking each square's top guess on its own can produce boards no game can reach (two white kings, a pawn on rank 1,
@@ -191,7 +205,8 @@ for the record. Details: `docs/PROJECT_LOG.md`, section 5.8.
 | **`_up` models, ground-truth corners, per-square top guess** | 89.5% | 97.4% | 0.28% |
 | **`_up` models, ground-truth corners, legal-board decoding** | **92.8%** | 97.7% | 0.19% |
 | `_up` models, automatic corners (line detector) + rotation, legal decoding | 87.6% | 91.5% | 2.3% |
-| **The app now: corner model + YOLO piece detector, board turn chosen by the app, legal decoding** | **93.1%** | **97.1%** | 0.45% |
+| Corner model + YOLO11n piece detector, board turn chosen by the app, legal decoding | 93.1% | 97.1% | 0.45% |
+| **The app now: corner model + YOLO26n piece detector, board turn chosen by the app, legal decoding** | **93.8%** | **97.1%** | 0.43% |
 
 **The app as it is now** (notebook 08, 2026-12-17; all rows with legal decoding). "App" corners are exactly the app's
 path: photo shrunk to 900 px, corner model (it was sure on all 306 photos, so the line detector was never needed), board
@@ -204,9 +219,10 @@ turn chosen by the app; a wrong turn counts as a wrong board.
 | app (corner model) | classifiers, colour check on | 90.2% | 95.8% | 0.35% | 0.7% | 0.69 s |
 | ground truth | detector, colour check on | 90.8% | 94.4% | 0.30% | — | 0.19 s |
 | ground truth | detector, colour check off | 94.1% | — | 0.15% | — | — |
-| **app (corner model)** | **detector, colour check off (the app now)** | **93.1%** | **97.1%** | 0.45% | 1.0% | 0.40 s |
+| app (corner model) | YOLO11n detector, colour check off | 93.1% | 97.1% | 0.45% | 1.0% | 0.40 s |
+| **app (corner model)** | **YOLO26n detector, colour check off (the app now; notebook 09)** | **93.8%** | **97.1%** | 0.43% | 1.0% | 0.43 s |
 
-\* Colab (classifiers on its GPU, detector on its CPU). Per phone (the app now): Huawei 92%, iPhone 91%, S8 96%.
+\* Colab (classifiers on its GPU, detector on its CPU). Per phone (YOLO11n run): Huawei 92%, iPhone 91%, S8 96%.
 With the turn always right it would be 93.8%. The photo colour check costs boards on ChessReD (it flips some correct
 pieces: 15 colour errors with it, 2 without, for the detector), and with the detector it also did slightly worse on the
 never-seen chessvision set (4.37 against 4.18 wrong squares per photo), so the app no longer uses it with the detector.
@@ -226,7 +242,7 @@ Own photos (10 AI-generated images of other sets, tapped corners, `_jit` models)
 (`results/eval_own_resnet18_jit.json`), which is what calibration is meant to address.
 
 ## Where the app fails (ChessReD test, 306 photos)
-The app as it is now (93.1% boards exactly right), split by features measured from each photo with
+The app with the YOLO11n detector (93.1% boards exactly right; run before the switch to YOLO26n), split by features measured from each photo with
 `tools/error_analysis.py` (notebook 08 step 4); each feature cut into thirds of the photos.
 
 | Camera elevation (thirds of the photos) | Boards exactly right | Wrong squares per photo |
