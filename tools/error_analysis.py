@@ -33,14 +33,7 @@ NAMES = {"P": "white pawn", "N": "white knight", "B": "white bishop", "R": "whit
          "q": "black queen", "k": "black king", None: "empty"}
 
 
-def elevation(corners):
-    """Camera elevation in degrees from the 4 board corners [a8, h8, h1, a1] (90 = straight down)."""
-    c = np.asarray(corners, np.float64).reshape(4, 2)
-    sq = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float64)
-    X = np.hstack([sq, np.ones((4, 1))])
-    M, *_ = np.linalg.lstsq(X, c, rcond=None)        # c ~ sq @ A + t
-    s = np.linalg.svd(M[:2], compute_uv=False)
-    return float(np.degrees(np.arcsin(np.clip(s[1] / s[0], 0, 1))))
+elevation = board.elevation     # camera angle from the 4 corners [a8, h8, h1, a1] (90 = straight down)
 
 
 def lighting(img_bgr, corners, grid=None, size=400):

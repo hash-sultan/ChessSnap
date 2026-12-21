@@ -78,6 +78,7 @@ EXAMPLES = load_examples()
 def _corner_outputs(photo, pts, msg):
     """Outputs shared by every corner change: the photo with the grid, the corners, the message, the buttons,
     and the result area hidden (any earlier result no longer matches the corners)."""
+    msg += ui.angle_hint(pts)
     return (ui.overlay(photo, pts), pts, msg, gr.update(visible=True, interactive=len(pts) == 4), gr.update(visible=bool(pts)),
             None, gr.update(visible=False))
 
@@ -127,8 +128,8 @@ def render(grid, turn, castle):
     problems = engine.check_position(fen)
     if problems:
         return (chess.svg.board(bd, size=440), "### This position can't happen in a game\n"
-                f"({', '.join(problems)}). Some pieces were probably misread: fix them in the Lichess board editor "
-                "below, or retake the photo.", fen, links)
+                f"({', '.join(problems)}). Some pieces were probably misread: fix them under **Wrong piece?** below, "
+                "or retake the photo.", fen, links)
     side = ui.side_name(turn)
     if bd.is_checkmate():
         return chess.svg.board(bd, size=440), f"### Checkmate: {side} has no moves", fen, links
@@ -154,8 +155,9 @@ def confidence_map(res):
             if conf[r, c] < 0.9:
                 x, y = B.MARGIN + c * B.SQUARE, B.MARGIN + r * B.SQUARE
                 cv2.rectangle(tint, (x, y), (x + B.SQUARE, y + B.SQUARE), (255, 0, 0), -1)
-                shaky.append(f"{B.square_name(r, c)} ({conf[r, c]:.0%})")
-    return cv2.addWeighted(tint, 0.35, w, 0.65, 0), ", ".join(shaky) or "none"
+                shaky.append((conf[r, c], B.square_name(r, c)))
+    shaky.sort()
+    return cv2.addWeighted(tint, 0.35, w, 0.65, 0), shaky
 
 
 TURN_ORDER = (0, 2, 1, 3)   # "Turn it" tries the opposite side first (the usual mistake), then the quarter turns
@@ -170,15 +172,19 @@ def _result(res, rot, turn, castle):
         headline += f"\n\n*{ui.side_name(new_turn)} is in check, so it must be {ui.side_name(new_turn)}'s move.*"
     heat, shaky = confidence_map(res)
     warning = ui.reliability_warning(ui.label_confidence(res["occ_prob"], res["piece_prob"], res["grid"]))
-    notes = [f"Low-confidence squares (red in the picture): {shaky}."]
+    notes = ["Low-confidence squares (red in the picture): "
+             + (", ".join(f"{n} ({c:.0%})" for c, n in shaky) or "none") + "."]
     if res["changed"]:
         notes.append("Corrected by the rules of chess: " + ", ".join(
             f"{SQUARES[i]} {PIECE_NAMES[b]} → {PIECE_NAMES[a]}" for i, b, a in res["changed"]))
     if res.get("colour", {}).get("source") == "photo":
         notes.append("Piece colours were read from the photo (the lighter pieces are White): the two sides separate "
                      "clearly by brightness, which is more reliable than the model on sets unlike its training set.")
+    # the editor starts on the most doubtful square, so fixing the likeliest mistake is one choice and one press
+    first = shaky[0][1] if shaky else None
+    piece = ui.NAME_OF[res["grid"][ui.square_index(first)[0]][ui.square_index(first)[1]]] if first else None
     return (res["grid"], rot, warning, svg, headline, links, gr.update(value=TURN_LABEL[new_turn]), fen, heat,
-            "\n\n".join(notes), gr.update(visible=True))
+            "\n\n".join(notes), gr.update(visible=True), gr.update(value=first), gr.update(value=piece), "")
 
 
 def on_analyse(photo, pts, turn_label, castle, progress=gr.Progress()):
@@ -187,7 +193,9 @@ def on_analyse(photo, pts, turn_label, castle, progress=gr.Progress()):
     progress(0.1, desc="Reading the pieces")
     turn = TURNS[turn_label]
     k, res = analyse_rotations(get_recognizer(), photo, pts, legal=True, turn=turn)
-    return _result(res, (k, 0), turn, castle)
+    out = _result(res, (k, 0), turn, castle)
+    hint = ui.angle_hint(pts)
+    return (out[0], out[1], hint.strip() + "\n\n" + out[2] if hint else out[2], *out[3:])
 
 
 def on_turn_board(photo, pts, rot, turn_label, castle):
@@ -200,6 +208,33 @@ def on_turn_board(photo, pts, rot, turn_label, castle):
     return _result(res, (k0, n), turn, castle)
 
 
+def on_pick_square(grid, evt: gr.SelectData):
+    """A tap on the straightened board picture selects that square and shows what was read there."""
+    sq = ui.square_at(evt.index) if grid else None
+    if sq is None:
+        return gr.update(), gr.update()
+    return gr.update(value=B.square_name(*sq)), gr.update(value=ui.NAME_OF[grid[sq[0]][sq[1]]])
+
+
+def on_square_choice(grid, name):
+    """Choosing a square from the list shows what was read there."""
+    if not grid or not name:
+        return gr.update()
+    r, c = ui.square_index(name)
+    return gr.update(value=ui.NAME_OF[grid[r][c]])
+
+
+def on_set_square(grid, name, piece, turn_label, castle, edits):
+    """Put the chosen piece on the chosen square, then recompute the position and the best move."""
+    if not grid or not name or not piece:
+        raise gr.Error("Choose a square and what is really on it first.")
+    grid = ui.set_square(grid, name, piece)
+    turn = decode.side_to_move(grid, TURNS[turn_label])
+    svg, headline, fen, links = render(grid, turn, castle)
+    edits = (edits + " · " if edits else "Your fixes: ") + f"{name} → {piece}"
+    return grid, svg, headline, fen, links, gr.update(value=TURN_LABEL[turn]), edits
+
+
 def on_rerender(grid, turn_label, castle):
     if not grid:
         return gr.update(), gr.update(), gr.update(), gr.update()
@@ -209,12 +244,13 @@ def on_rerender(grid, turn_label, castle):
 CSS = """
 #photo img { cursor: crosshair; max-height: 65vh; object-fit: contain; }
 #result-board svg { max-width: 440px; width: 100%; height: auto; }
+#heat img { cursor: pointer; }
 """
 
 with gr.Blocks(title="ChessSnap") as demo:
     photo_state, pts, grid, rot = gr.State(None), gr.State([]), gr.State(None), gr.State(None)
 
-    gr.Markdown("# ChessSnap\nTake or upload a photo of a chessboard to get the best move.")
+    gr.Markdown("# ChessSnap\nTake or upload a photo of a chessboard to get the best move.\n\n" + ui.CAPTURE_TIP)
     photo = gr.Image(label="Photo", type="numpy", sources=["upload", "webcam"], elem_id="photo")
     status = gr.Markdown()
     with gr.Row():
@@ -229,17 +265,29 @@ with gr.Blocks(title="ChessSnap") as demo:
                 turn = gr.Radio(list(TURNS), value="White to move", show_label=False)
                 turn_board = gr.Button("Board read from the wrong side? Turn it")
                 links = gr.Markdown()
+        with gr.Accordion("Wrong piece? Fix a square", open=True):
+            gr.Markdown("Compare with your board. To fix a square, tap it on the picture (red = the models weren't "
+                        "sure) or pick it from the list, choose what is really there, and press **Set square**. "
+                        "The most doubtful square is already selected.")
+            heat = gr.Image(label="Board as the models saw it (tap a square)", interactive=False, height=360,
+                            elem_id="heat")
+            with gr.Row():
+                fix_square = gr.Dropdown(SQUARES,
+                                         label="Square", value=None, scale=1)
+                fix_piece = gr.Dropdown(ui.PIECE_CHOICES, label="What is really there", value=None, scale=2)
+                set_square = gr.Button("Set square", variant="primary", scale=1)
+            edits = gr.Markdown()
         with gr.Accordion("Details", open=False):
             fen = gr.Textbox(label="FEN", interactive=False, buttons=["copy"])
             notes = gr.Markdown()
-            heat = gr.Image(label="Board as the models saw it (red = not sure)", interactive=False, height=320)
             castle = gr.Checkbox(True, label="Allow castling when king and rook are on their starting squares")
 
     if EXAMPLES:
         ex = gr.Dropdown(list(EXAMPLES), label="No board nearby? Try an example photo", value=None)
 
     corner_outs = [photo, pts, status, go, start_over, grid, result]
-    result_outs = [grid, rot, warning, board_svg, headline, links, turn, fen, heat, notes, result]
+    result_outs = [grid, rot, warning, board_svg, headline, links, turn, fen, heat, notes, result,
+                   fix_square, fix_piece, edits]
 
     # .input fires on upload, webcam capture and clear (not when the app itself redraws the photo)
     photo.input(on_upload, photo, [photo_state, *corner_outs])
@@ -249,6 +297,10 @@ with gr.Blocks(title="ChessSnap") as demo:
         ex.input(on_example, ex, [photo_state, *corner_outs])
     go.click(on_analyse, [photo_state, pts, turn, castle], result_outs, scroll_to_output=True)
     turn_board.click(on_turn_board, [photo_state, pts, rot, turn, castle], result_outs)
+    heat.select(on_pick_square, grid, [fix_square, fix_piece])
+    fix_square.input(on_square_choice, [grid, fix_square], fix_piece)
+    set_square.click(on_set_square, [grid, fix_square, fix_piece, turn, castle, edits],
+                     [grid, board_svg, headline, fen, links, turn, edits])
     turn.input(on_rerender, [grid, turn, castle], [board_svg, headline, fen, links])
     castle.input(on_rerender, [grid, turn, castle], [board_svg, headline, fen, links])
 
