@@ -128,3 +128,18 @@ def foreshortening(corners):
     c = np.asarray(corners, dtype=np.float32).reshape(4, 2)
     side = [np.linalg.norm(c[(i + 1) % 4] - c[i]) for i in range(4)]
     return float(min(min(side[0], side[2]) / max(side[0], side[2]), min(side[1], side[3]) / max(side[1], side[3])))
+
+
+def elevation(corners):
+    """Camera elevation above the board in degrees (90 = straight down), from its 4 corners in cyclic order.
+
+    Affine fit of the unit square to the corners: a square seen from elevation e looks squashed to sin(e) of its
+    width, so the ratio of the fit's two singular values is sin(e). Used by the app's camera hint and by
+    tools/error_analysis.py.
+    """
+    c = np.asarray(corners, np.float64).reshape(4, 2)
+    sq = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float64)
+    X = np.hstack([sq, np.ones((4, 1))])
+    M, *_ = np.linalg.lstsq(X, c, rcond=None)        # c ~ sq @ A + t
+    s = np.linalg.svd(M[:2], compute_uv=False)
+    return float(np.degrees(np.arcsin(np.clip(s[1] / s[0], 0, 1))))

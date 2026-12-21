@@ -24,13 +24,17 @@ also in `checkpoints/`, the app recognises pieces with the YOLO detector instead
 2. If the grid lines up, press **Grid looks right: find best move**. If a corner is off, tap where it should be (a tap
    near a corner moves just that corner); **Tap corners myself** starts over with 4 taps. When no board is found, or
    the light/dark pattern is weak (`ui.UNSURE_CHECKER`), the app says so and asks you to check or tap instead of
-   silently using a doubtful grid.
+   silently using a doubtful grid. If the corners show a camera angle below 30° (`ui.LOW_ANGLE`, from
+   `board.elevation`), the app suggests retaking the photo from higher up: low shots hide pieces behind each other
+   (see *Where the app fails*).
 3. The result shows the board with the best-move arrow and the move in words. Switch **White/Black to move** under it.
    If the board was read from the wrong side, **Turn it** tries the opposite side first, then the quarter turns.
-   To fix a misread piece, use the Lichess board-editor link.
+4. **Wrong piece? Fix a square** sits under the result: tap a square on the straightened board picture (squares the
+   models were unsure of are red) or pick it from the list, choose what is really there, and press **Set square**. The
+   position and best move are recomputed at once, and the fixes are listed. The most doubtful square is preselected.
 
-Chess-rule decoding is always on. FEN, the squares the models were unsure of, the rule corrections, the rectified board
-and the castling switch are under **Details**. The
+Chess-rule decoding is always on. FEN, the squares the models were unsure of, the rule corrections and the castling
+switch are under **Details**. The
 Gradio-free parts of the flow (taps, overlay, messages) are in `chesssnap/ui.py`, tested in `tests/test_ui.py`.
 
 ## Board detection (no corner tapping)

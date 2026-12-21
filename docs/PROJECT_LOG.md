@@ -420,6 +420,22 @@ model stays YOLO11n-pose (it already finds every ChessReD test board).
 
 ---
 
+### 5.11 App: camera-angle hint and a square editor (2026-12-21)
+Two app changes that act on the findings above instead of on the models.
+
+- **Camera-angle hint.** 5.9 showed low camera angles cost boards. `board.elevation` (moved from
+  `tools/error_analysis.py`) estimates the angle from the 4 corners; below 30° (`ui.LOW_ANGLE`) the corner step and the
+  result suggest retaking the photo from higher up, and the app's header carries a short capture tip. Threshold: the
+  ChessReD accuracy falls gradually with the angle (by foreshortening tenths: lowest 84% of boards exactly right,
+  steepest fifth 97-100%), with no sharp cutoff. 38° (the bottom third in 5.9) would have flagged 5 of the 6 bundled
+  ChessReD photos (35-38°), all read correctly, so the hint is kept for clearly low shots.
+- **Square editor ("Wrong piece? Fix a square").** On a set the models never saw only about 1 photo in 3 is fully
+  right (5.10), so fixing a square or two is the normal case. Before, the only way was the Lichess board editor,
+  outside the app. Now a tap on the straightened board picture (low-confidence squares in red) selects the square
+  (`ui.square_at`), a list gives the 13 choices, and **Set square** recomputes the position, side to move and best
+  move. The most doubtful square is preselected. Tested in `tests/test_ui.py` and on a bundled photo end to end.
+- The "couldn't read this board reliably" message no longer points to the removed calibration section.
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
@@ -460,11 +476,13 @@ model stays YOLO11n-pose (it already finds every ChessReD test board).
 - [x] Calibration removed from the app (code, tests and measurements kept)
 - [x] Error analysis by camera angle, lighting, phone and piece type (5.9)
 - [x] YOLO26 against YOLO11 (5.10): YOLO26n slightly better, mainly on the unseen set
+- [x] Camera-angle hint and in-app square editor (5.11)
 - [ ] Hugging Face Space deployment; report
 
 ---
 
 ## 9. Changelog of this log
+- 2026-12-21: camera-angle hint and square editor in the app (5.11).
 - 2026-12-18: YOLO26 against YOLO11 results (5.10); the app switches to YOLO26n.
 - 2026-12-17: YOLO26 comparison set up (5.10).
 - 2026-12-17: error analysis (5.9).

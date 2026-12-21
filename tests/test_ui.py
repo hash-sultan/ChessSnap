@@ -74,3 +74,28 @@ def test_reliability_warning_only_when_many_squares_are_forced():
     conf = ui.label_confidence(occ, piece, grid)
     assert len(ui.forced_squares(conf)) == 4
     assert "Couldn't read this board reliably" in ui.reliability_warning(conf)
+
+
+def test_angle_hint_only_for_low_angles():
+    assert ui.angle_hint(SQ) == ""                                           # square board: straight down
+    squashed = [[100, 100], [500, 100], [500, 250], [100, 250]]              # height 150/400: about 22°
+    assert "Low camera angle (about 22°)" in ui.angle_hint(squashed)
+    assert ui.angle_hint(SQ[:3]) == ""                                       # not all 4 corners yet
+
+
+def test_square_at_maps_the_straightened_board():
+    m, s = ui.B.MARGIN, ui.B.SQUARE
+    assert ui.square_at((m + 1, m + 1)) == (0, 0)                            # a8 corner of the picture
+    assert ui.square_at((m + 8 * s - 1, m + 8 * s - 1)) == (7, 7)            # h1
+    assert ui.square_at((m + 4.5 * s, m + 3.5 * s)) == (3, 4)                # e5
+    assert ui.square_at((m - 5, m + 10)) is None                             # in the margin, off the board
+
+
+def test_set_square_changes_one_square_only():
+    grid = [[None] * 8 for _ in range(8)]
+    grid[7][4] = "K"
+    out = ui.set_square(grid, "d1", "white queen")
+    assert out[7][3] == "Q" and out[7][4] == "K" and grid[7][3] is None    # the original is not changed
+    assert ui.set_square(out, "e1", "empty")[7][4] is None
+    assert ui.square_index("a8") == (0, 0) and ui.square_index("h1") == (7, 7)
+    assert set(ui.SYMBOL_OF) == set(ui.PIECE_CHOICES) and ui.NAME_OF[None] == "empty"

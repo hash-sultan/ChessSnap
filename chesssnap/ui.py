@@ -24,6 +24,15 @@ READY = "All 4 corners set. If the green grid lines up with the squares, press *
 MOVED = "Corner moved. If the green grid lines up now, press **Find best move**."
 RESTART = "Started over. Tap the board's 4 outer corners (in any order)."
 
+LOW_ANGLE = 30.0       # degrees: below this the app suggests a higher photo. On the ChessReD test photos accuracy
+                       # falls gradually as the camera gets lower (lowest-angle tenth 84% of boards exactly right,
+                       # steepest fifth 97-100%; docs/PROJECT_LOG.md 5.9). Ordinary phone photos are about 35-40°
+                       # and mostly read fine, so the hint is kept for the clearly low shots.
+LOW_ANGLE_HINT = ("\n\n**Low camera angle (about {deg:.0f}°).** From this low, pieces hide behind each other and "
+                  "get missed. For a better reading, retake the photo from higher up, looking down at 45° or more.")
+CAPTURE_TIP = ("**Tip:** photograph the board from above or at a steep angle (45° or more), with the whole board "
+               "in view and even light, without strong shadows.")
+
 
 def shrink(img, max_side=MAX_SIDE):
     """Downscale so the longest side is at most max_side (detection works at 900 px, crops at 64 px a square)."""
@@ -48,6 +57,14 @@ def tap(pts, xy):
         return [xy], TAPPING.format(n=1)
     pts.append(xy)
     return pts, READY if len(pts) == 4 else TAPPING.format(n=len(pts))
+
+
+def angle_hint(pts):
+    """Hint to retake the photo from higher up when the 4 corners show a low camera angle; else ""."""
+    if len(pts) != 4:
+        return ""
+    deg = B.elevation(B.order_corners(pts))
+    return LOW_ANGLE_HINT.format(deg=deg) if deg < LOW_ANGLE else ""
 
 
 def detection_message(status):
@@ -91,7 +108,7 @@ def score_words(score_text):
 def lichess_links(fen):
     f = fen.replace(" ", "_")
     return (f"[Analyse on Lichess](https://lichess.org/analysis/{f}) · "
-            f"[Fix pieces in the Lichess board editor](https://lichess.org/editor/{f})")
+            f"[Open in the Lichess board editor](https://lichess.org/editor/{f})")
 
 
 FORCED_PROB = 0.05     # a square whose final label had less than this probability was forced, not read
@@ -99,9 +116,9 @@ MAX_FORCED = 2         # more forced squares than this -> warn that the board co
 
 UNRELIABLE = ("### Couldn't read this board reliably\n"
               "The models were unsure about {n} squares and the chess rules had to force them, so the position "
-              "and move below are probably wrong. This usually means the chess set looks different from the one the "
-              "models were trained on (black-and-cream plastic pieces): try **Using a different chess set?** below, "
-              "or fix the pieces in the Lichess board editor.\n\n")
+              "and move below are probably wrong. This usually happens with a chess set unlike the ones the models "
+              "were trained on, a low camera angle or strong shadows. Fix the wrong squares under **Wrong piece?** "
+              "below, or retake the photo from higher up.\n\n")
 
 
 def label_confidence(occ_prob, piece_prob, grid):
@@ -120,3 +137,32 @@ def forced_squares(conf):
 def reliability_warning(conf):
     n = len(forced_squares(conf))
     return UNRELIABLE.format(n=n) if n > MAX_FORCED else ""
+
+
+# ---------- fixing a square by hand ----------
+
+PIECE_CHOICES = ["empty", "white pawn", "white knight", "white bishop", "white rook", "white queen", "white king",
+                 "black pawn", "black knight", "black bishop", "black rook", "black queen", "black king"]
+_SYMBOLS = [None, "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"]
+SYMBOL_OF = dict(zip(PIECE_CHOICES, _SYMBOLS))
+NAME_OF = dict(zip(_SYMBOLS, PIECE_CHOICES))
+
+
+def square_at(xy):
+    """Pixel (x, y) on the straightened board picture (B.warp's layout) -> (row, col), or None off the board."""
+    col = int((xy[0] - B.MARGIN) // B.SQUARE)
+    row = int((xy[1] - B.MARGIN) // B.SQUARE)
+    return (row, col) if 0 <= row < 8 and 0 <= col < 8 else None
+
+
+def square_index(name):
+    """"e4" -> (row, col), row 0 = rank 8."""
+    return 8 - int(name[1]), "abcdefgh".index(name[0])
+
+
+def set_square(grid, name, piece):
+    """Copy of the 8x8 grid with square `name` (e.g. "e4") set to `piece` (a PIECE_CHOICES name)."""
+    r, c = square_index(name)
+    out = [list(row) for row in grid]
+    out[r][c] = SYMBOL_OF[piece]
+    return out
