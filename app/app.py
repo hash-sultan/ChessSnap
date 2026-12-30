@@ -1,6 +1,7 @@
 """ChessSnap app: photo -> board found automatically -> you confirm the grid (or tap to fix it) -> best move.
 
-Run: python app/app.py      (models in ./checkpoints, see README)
+Run: python app/app.py            (models in ./checkpoints, see README)
+     python app/app.py --share    also a temporary public link (Gradio's share tunnel; works only while this runs)
 """
 import json
 import sys
@@ -305,4 +306,4 @@ with gr.Blocks(title="ChessSnap") as demo:
     castle.input(on_rerender, [grid, turn, castle], [board_svg, headline, fen, links])
 
 if __name__ == "__main__":
-    demo.launch(css=CSS)
+    demo.launch(css=CSS, share="--share" in sys.argv)

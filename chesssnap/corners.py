@@ -8,6 +8,7 @@ on its own). The keypoint is the corner even where the object's box is cut off b
 The model runs from an ONNX file through onnxruntime, so the app needs no training library. Without the file, or
 without onnxruntime, everything falls back to the classical detector in chesssnap.detect.
 """
+import os
 from pathlib import Path
 
 import cv2
@@ -26,6 +27,18 @@ MIN_AREA = 0.01     # a board covering under 1% of the photo is not a board
 _session = None
 
 
+
+def session_options(ort):
+    """onnxruntime options. CHESSSNAP_ORT_THREADS caps the threads per model (0 or unset: onnxruntime's default, one
+    per visible core). On a host with a fractional CPU limit, such as Render's free 0.1 CPU, the default starts one
+    thread per host core and they fight over the limit, so the Docker image sets it to 1."""
+    opts = ort.SessionOptions()
+    n = int(os.environ.get("CHESSSNAP_ORT_THREADS", "0") or 0)
+    if n > 0:
+        opts.intra_op_num_threads = n
+        opts.inter_op_num_threads = 1
+    return opts
+
 def load(path=MODEL):
     """The onnxruntime session for the corner model, or None when the file or onnxruntime is missing."""
     global _session
@@ -36,7 +49,7 @@ def load(path=MODEL):
             return None
         if not Path(path).exists():
             return None
-        _session = (str(path), ort.InferenceSession(str(path), providers=["CPUExecutionProvider"]))
+        _session = (str(path), ort.InferenceSession(str(path), session_options(ort), providers=["CPUExecutionProvider"]))
     return _session[1]
 
 

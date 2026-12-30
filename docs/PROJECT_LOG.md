@@ -449,6 +449,20 @@ Upload attempt (2026-12-30): Hugging Face refused to create the Space (402 Payme
 Spaces on its free CPU hardware now need a PRO subscription; only static Spaces are free. The bundle is ready
 for whichever host is chosen.
 
+### 5.13 Deployment on Render (2026-12-30)
+After the Hugging Face refusal (5.12) and a Gradio share link blocked by the antivirus on the development PC, the app
+is deployed with Docker on Render's free plan (0.1 CPU, 512 MB, sleeps after 15 idle minutes, about a minute to wake;
+no payment card). `Dockerfile`: python:3.12-slim, Debian's `stockfish`, `deploy/requirements.txt` (Gradio 6.33.1,
+onnxruntime 1.32.0, chess 1.11.2, numpy, OpenCV headless; no PyTorch), the two ONNX models downloaded from the
+`models-v1` GitHub Release and checked against their SHA-256 hashes, non-root user, port from `$PORT`. `render.yaml`
+selects the free plan. onnxruntime runs one thread per model in the image (`CHESSSNAP_ORT_THREADS=1`): with a
+fractional CPU limit the default (one thread per host core) oversubscribes.
+
+Local test with Render's limits (`--cpus 0.1 --memory 512m`): the server answers in about 30 s from start; finding the
+board takes 2.9 s, reading the pieces and the best move 8.0 s; Linux Stockfish is found at /usr/games/stockfish; the
+server uses about 120 MB. The local build needed the antivirus's (Avast) HTTPS-scanning root certificate as an
+optional build secret (`extra_ca`); Render builds without it.
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
@@ -490,11 +504,13 @@ for whichever host is chosen.
 - [x] Error analysis by camera angle, lighting, phone and piece type (5.9)
 - [x] YOLO26 against YOLO11 (5.10): YOLO26n slightly better, mainly on the unseen set
 - [x] Camera-angle hint and in-app square editor (5.11)
-- [ ] Hugging Face Space deployment; report
+- [ ] Render deployment: files ready and tested locally (5.13); the service is created in the Render dashboard
+- [ ] Report
 
 ---
 
 ## 9. Changelog of this log
+- 2026-12-30: Render deployment (5.13): Dockerfile, render.yaml, models-v1 release.
 - 2026-12-30: Hugging Face Space bundle (5.12); PyTorch imported only for the classifiers.
 - 2026-12-21: camera-angle hint and square editor in the app (5.11).
 - 2026-12-18: YOLO26 against YOLO11 results (5.10); the app switches to YOLO26n.

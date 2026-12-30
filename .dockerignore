@@ -1,0 +1,7 @@
+# Only chesssnap/, app/ and deploy/requirements.txt go into the image
+*
+!chesssnap/
+!app/
+!deploy/requirements.txt
+**/__pycache__
+**/*.pyc

@@ -15,9 +15,10 @@ pytest tests/
 python app/app.py
 ```
 Stockfish: set `STOCKFISH_PATH`, place the binary at `engines/stockfish.exe`, or on Linux `apt install stockfish`.
-Models: copy `occupancy_resnet18_up.pt` and `piece_resnet18_up.pt` (notebook 04; the best pair) into `checkpoints/`.
-The app picks each model separately: `_up`, then `_jit`, then the clean one. With `pieces_yolo.onnx` (notebook 07)
-also in `checkpoints/`, the app recognises pieces with the YOLO detector instead (recommended; see below).
+Models: download `corners_yolo.onnx` and `pieces_yolo.onnx` from the
+[models-v1 release](https://github.com/hash-sultan/ChessSnap/releases/tag/models-v1) into `checkpoints/`: that is all
+the app needs. The older per-square classifiers (`occupancy_resnet18_up.pt`, `piece_resnet18_up.pt`, notebook 04) are
+used only when `pieces_yolo.onnx` is missing. `python app/app.py --share` adds a temporary public Gradio link.
 
 ## Using the app
 1. Upload or take a photo. The board is found automatically and the green grid is drawn on the photo.
@@ -282,6 +283,16 @@ other pieces; type confusions are rare (recall per piece 97.3–99.3%). Details:
 A photo does not show whose move it is, so the app asks. If the other king is already in check, only that side can be
 to move, and the app switches to it and says so (`decode.side_to_move`).
 
+## Deploying (Render, Docker)
+The `Dockerfile` builds the app as it runs locally, without PyTorch: the two ONNX models (downloaded from the
+models-v1 release and checked against their SHA-256 hashes), onnxruntime, and Debian's Stockfish. `render.yaml` deploys
+it on Render's free plan: in the Render dashboard choose **New > Blueprint** and pick this repo. The free plan has 0.1
+CPU and 512 MB and sleeps after 15 idle minutes (about a minute to wake). Tested locally with those limits
+(`docker run --cpus 0.1 --memory 512m -e PORT=10000 ...`): about 3 s to find the board, 8 s for pieces and best move,
+about 120 MB of memory. Behind an HTTPS-scanning proxy or antivirus, pass its root certificate to the build:
+`docker build --secret id=extra_ca,src=root.pem -t chesssnap .`. A Hugging Face Space bundle
+(`tools/build_space.py`) also exists, but Gradio Spaces on free hardware need a PRO subscription.
+
 ## Trying the app in Colab
 Open `notebooks/05_run_app_colab.ipynb` in Colab and Run all (CPU is enough). It gets the code, copies the `_up`
 models from `MyDrive/chesssnap/checkpoints/`, installs Stockfish and shows the app in the notebook. Setting
@@ -302,4 +313,4 @@ to `MyDrive/chesssnap/checkpoints/`.
 - [x] YOLO piece detector (notebook 07): beats the classifiers on all three test sets; the app's default
 - [x] One-photo calibration measured on two unseen sets: it does not help, removed from the app
 - [ ] Real photos of 2-3 other chess sets
-- [ ] HF Space deployment, report
+- [ ] Render deployment (Dockerfile and render.yaml ready); report

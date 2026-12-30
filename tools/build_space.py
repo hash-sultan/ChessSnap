@@ -52,7 +52,7 @@ Licences:
 - Stockfish: GPL-3.0, installed from Debian's package.
 """
 
-REQS = "numpy\nopencv-python-headless\npython-chess\nonnxruntime\n"   # gradio comes from sdk_version
+REQS = "numpy\nopencv-python-headless\nchess\nonnxruntime\n"   # gradio comes from sdk_version
 
 
 def main():

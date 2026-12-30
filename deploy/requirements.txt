@@ -1,0 +1,6 @@
+# What the deployed app needs (Dockerfile): no PyTorch, the models run on onnxruntime.
+gradio==6.33.1
+onnxruntime==1.32.0
+chess==1.11.2
+numpy
+opencv-python-headless
