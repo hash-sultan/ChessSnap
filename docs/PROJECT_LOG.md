@@ -436,6 +436,19 @@ Two app changes that act on the findings above instead of on the models.
   move. The most doubtful square is preselected. Tested in `tests/test_ui.py` and on a bundled photo end to end.
 - The "couldn't read this board reliably" message no longer points to the removed calibration section.
 
+### 5.12 Hugging Face Space bundle (2026-12-30)
+`tools/build_space.py` builds `./space` (22 MB): the code, the two ONNX models (corners, YOLO26n pieces), the six
+ChessReD example photos, `requirements.txt` (numpy, opencv-python-headless, python-chess, onnxruntime; Gradio comes from
+the Space's `sdk_version` 6.33.1) and `packages.txt` (Debian's `stockfish`, found at /usr/games/stockfish). PyTorch is
+now imported only when the classifiers are built (`pipeline.Recognizer`), so the Space ships without it: smaller,
+faster to build and to start. Checked locally: the bundle finds the board and reads the pieces with PyTorch imports
+blocked. The Space README states the licences: models trained with Ultralytics (AGPL-3.0, code public), training data
+(ChessReD CC BY-NC-SA 4.0, Fenit and Roboflow sets CC BY 4.0), example photos (ChessReD), Stockfish (GPL-3.0).
+
+Upload attempt (2026-12-30): Hugging Face refused to create the Space (402 Payment Required): Gradio and Docker
+Spaces on its free CPU hardware now need a PRO subscription; only static Spaces are free. The bundle is ready
+for whichever host is chosen.
+
 ## 6. What fails and why (for the discussion section)
 
 - **Missed pieces** are now the detector's main error on unseen sets, followed by bishop/queen confusions; the
@@ -482,6 +495,7 @@ Two app changes that act on the findings above instead of on the models.
 ---
 
 ## 9. Changelog of this log
+- 2026-12-30: Hugging Face Space bundle (5.12); PyTorch imported only for the classifiers.
 - 2026-12-21: camera-angle hint and square editor in the app (5.11).
 - 2026-12-18: YOLO26 against YOLO11 results (5.10); the app switches to YOLO26n.
 - 2026-12-17: YOLO26 comparison set up (5.10).

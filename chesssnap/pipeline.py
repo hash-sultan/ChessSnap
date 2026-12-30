@@ -2,17 +2,19 @@
 from pathlib import Path
 
 import numpy as np
-import torch
-from PIL import Image
 
 from . import board, colour, decode
 from .engine import PIECES
-from .models import load_checkpoint
-from .train import make_transforms
+
+# PyTorch is imported only when the classifiers are built (Recognizer.__init__), so the piece detector, the board
+# turn and the app run with onnxruntime alone (the Hugging Face Space ships no PyTorch).
 
 
 class Recognizer:
     def __init__(self, occ_ckpt, piece_ckpt, device=None, photo_colour=True):
+        import torch
+        from .models import load_checkpoint
+        from .train import make_transforms
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.occ, occ_meta = load_checkpoint(occ_ckpt, self.device)
         self.piece, piece_meta = load_checkpoint(piece_ckpt, self.device)
@@ -26,15 +28,18 @@ class Recognizer:
         self.colour_info = {"source": "model", "separation": None}
 
     def _batch(self, crops):
+        import torch
+        from PIL import Image
         return torch.stack([self.tf(Image.fromarray(c)) for c in crops]).to(self.device)
 
-    @torch.no_grad()
     def probs(self, img_rgb, corners):
         """(occ_prob (64,), piece_probs (64, 12), warped) for one photo; squares in FEN order (a8 ... h1)."""
+        import torch
         warped = board.warp(img_rgb, corners)
         crops = {u: board.board_crops(img_rgb, corners, upright=u) for u in {self.occ_upright, self.piece_upright}}
-        occ_prob = self.occ(self._batch(crops[self.occ_upright])).softmax(1)[:, 1].cpu().numpy()
-        piece_probs = self.piece(self._batch(crops[self.piece_upright])).softmax(1).cpu().numpy()  # all 64: legal decoder
+        with torch.no_grad():
+            occ_prob = self.occ(self._batch(crops[self.occ_upright])).softmax(1)[:, 1].cpu().numpy()
+            piece_probs = self.piece(self._batch(crops[self.piece_upright])).softmax(1).cpu().numpy()  # all 64: legal decoder
         self.colour_info = {"source": "model", "separation": None}
         if self.photo_colour:
             up = crops[True] if True in crops else board.board_crops(img_rgb, corners, upright=True)
