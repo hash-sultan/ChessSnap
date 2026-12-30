@@ -505,11 +505,13 @@ optional build secret (`extra_ca`); Render builds without it.
 - [x] YOLO26 against YOLO11 (5.10): YOLO26n slightly better, mainly on the unseen set
 - [x] Camera-angle hint and in-app square editor (5.11)
 - [ ] Render deployment: files ready and tested locally (5.13); the service is created in the Render dashboard
-- [ ] Report
+- [x] Report drafted: `docs/report/ChessSnap_Report.docx` (7 pages, 5 figures, 3 tables; 2026-12-30)
 
 ---
 
 ## 9. Changelog of this log
+- 2026-12-30: final report drafted (docs/report/), kept short: development history, backbone and calibration
+  details and deployment left to this log and the README.
 - 2026-12-30: Render deployment (5.13): Dockerfile, render.yaml, models-v1 release.
 - 2026-12-30: Hugging Face Space bundle (5.12); PyTorch imported only for the classifiers.
 - 2026-12-21: camera-angle hint and square editor in the app (5.11).
