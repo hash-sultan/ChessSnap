@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from . import board, colour
-from .corners import letterbox
+from .corners import letterbox, session_options
 from .pipeline import Recognizer
 
 MODEL = Path(__file__).resolve().parent.parent / "checkpoints" / "pieces_yolo.onnx"
@@ -86,7 +86,7 @@ class PieceDetector:
 
     def __init__(self, path=MODEL, photo_colour=False):
         import onnxruntime as ort
-        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(str(path), session_options(ort), providers=["CPUExecutionProvider"])
         inp = self.session.get_inputs()[0]
         self.input_name = inp.name
         self.size = inp.shape[-1] if isinstance(inp.shape[-1], int) else 640

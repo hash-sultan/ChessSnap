@@ -1,0 +1,10 @@
+# Render Blueprint: New > Blueprint in the Render dashboard, pick this repo. Free plan: 0.1 CPU, 512 MB, sleeps after
+# 15 idle minutes (about a minute to wake). The Dockerfile downloads the models from the models-v1 GitHub Release.
+services:
+  - type: web
+    name: chesssnap
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
